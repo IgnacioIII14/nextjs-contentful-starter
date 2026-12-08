@@ -1,28 +1,30 @@
 {
-  "name": "nextjs-contentful-minimal-starter",
+  "name": "quintanorte-cerveceria",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "import": "node ./contentful/import.js"
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "wrangler pages dev dist",
+    "check": "astro check",
+    "test": "vitest run",
+    "db:migrate:local": "wrangler d1 migrations apply quintanorte-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply quintanorte-db --remote"
   },
   "dependencies": {
-    "markdown-to-jsx": "^7.4.7",
-    "next": "15.1.6",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3"
   },
   "devDependencies": {
-    "@stackbit/cms-contentful": "^1.0.0",
-    "@stackbit/types": "^2.0.0",
-    "@tailwindcss/postcss": "^4.0.0",
-    "contentful-import": "^9.4.39",
-    "dotenv": "^16.4.5",
-    "eslint": "^8.57.1",
-    "eslint-config-next": "^15.0.0",
-    "postcss": "^8.5.1",
-    "tailwindcss": "^4.0.0"
+    "@cloudflare/workers-types": "^5.20261207.1",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.1"
   }
 }

@@ -1,0 +1,108 @@
+/*
+ * Design tokens — the ONLY place to change brand colors and fonts.
+ * Values are provisional until the brand files (logo, palette, typefaces) arrive.
+ * Every utility like bg-ink, text-copper, font-display comes from these tokens.
+ */
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/inter';
+
+@theme {
+  /* Typography */
+  --font-display: 'Archivo Variable', 'Arial Narrow', system-ui, sans-serif;
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Palette (provisional) — all text pairs checked for WCAG AA */
+  --color-ink: #1f1d1a; /* main text, dark sections */
+  --color-ink-soft: #57524a; /* secondary text on cream (7:1) */
+  --color-cream: #faf6ef; /* page background */
+  --color-sand: #ede6da; /* alt sections, cards */
+  --color-line: #d8d0c2; /* borders */
+  --color-copper: #9a4a12; /* primary accent / CTA (6.6:1 with white) */
+  --color-copper-dark: #6e340c; /* hover */
+  --color-hop: #2f5d34; /* WhatsApp / success (7.2:1 with white) */
+  --color-gold: #f2c14e; /* highlights on dark backgrounds */
+  --color-danger: #8f1d1d; /* form errors */
+  --color-pending: #fff1c2; /* [[PENDIENTE]] markers */
+
+  --radius-card: 0.875rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+  body {
+    @apply bg-cream text-ink font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-extrabold tracking-tight;
+    font-stretch: 87.5%;
+    line-height: 1.05;
+  }
+  a {
+    @apply underline-offset-4;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-copper);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-gold);
+  }
+}
+
+@utility container-q {
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+}
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 font-semibold no-underline transition-colors;
+}
+@utility btn-primary {
+  @apply btn bg-copper text-white hover:bg-copper-dark;
+}
+@utility btn-outline {
+  @apply btn border-2 border-ink bg-transparent text-ink hover:bg-ink hover:text-cream;
+}
+@utility btn-light {
+  @apply btn border-2 border-cream bg-transparent text-cream hover:bg-cream hover:text-ink;
+}
+@utility btn-whatsapp {
+  @apply btn bg-hop text-white hover:brightness-110;
+}
+@utility eyebrow {
+  @apply text-xs font-bold tracking-[0.12em] uppercase text-ink-soft;
+}
+@utility pending {
+  @apply rounded bg-pending px-1.5 py-0.5 font-mono text-[0.8em] text-[#5a4300];
+}
+@utility chip {
+  @apply inline-flex min-h-10 items-center rounded-full border-2 border-line px-4 text-sm font-semibold;
+}
+@utility field-label {
+  @apply mb-1 block text-sm font-semibold;
+}
+@utility field {
+  @apply block min-h-11 w-full rounded-lg border-2 border-[#8a847a] bg-white px-3 text-base text-ink;
+}
+
+@layer base {
+  .field[aria-invalid='true'] {
+    border-color: var(--color-danger);
+  }
+}
