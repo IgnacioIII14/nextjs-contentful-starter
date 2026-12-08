@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Photo from './Photo.astro';
+import { dayNum, formatDate, formatTime, monthShort } from '../lib/format';
+
+interface Props {
+  event: CollectionEntry<'events'>;
+  showImage?: boolean;
+}
+const { event, showImage = true } = Astro.props;
+const e = event.data;
+const typeLabel = { municipal: 'Fiesta municipal', festival: 'Festival', masivo: 'Evento masivo', propio: 'Evento Quintanorte' }[e.type];
+const ends = (e.endDate ?? e.date).getTime();
+---
+<article class="overflow-hidden rounded-card border border-line bg-white" data-event-end={ends}>
+  {showImage && <Photo src={e.image} alt={e.imageAlt ?? e.title} label="foto del evento" class="aspect-[16/9] w-full" sizes="(min-width: 768px) 50vw, 100vw" />}
+  <div class="flex gap-4 p-4">
+    <div class="min-w-14 text-center" aria-hidden="true">
+      <p class="font-display text-3xl font-extrabold">{dayNum(e.date)}</p>
+      <p class="eyebrow">{monthShort(e.date)}</p>
+    </div>
+    <div class="space-y-1">
+      <p class="inline-block rounded-full bg-sand px-2.5 py-0.5 text-xs font-bold">{typeLabel}</p>
+      <h3 class="text-xl">{e.title}</h3>
+      <p class="text-sm"><time datetime={e.date.toISOString()}>{formatDate(e.date)}, {formatTime(e.date)}</time></p>
+      <p class="text-sm text-ink-soft">{e.venue} · {e.address} · {e.municipality}</p>
+      <p class="text-sm">{e.description}</p>
+      {e.mapUrl && <a href={e.mapUrl} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center font-semibold">Cómo llegar<span class="sr-only"> a {e.title}</span></a>}
+    </div>
+  </div>
+</article>

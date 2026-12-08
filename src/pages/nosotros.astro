@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Photo from '../components/Photo.astro';
+import Txt from '../components/Txt.astro';
+import { site } from '../config/site';
+import { brewerySchema } from '../lib/schema';
+
+const steps = [
+  { t: 'Ingredientes', d: 'Malta, lúpulo, levadura y agua. [[PENDIENTE: detalle de ingredientes y proveedores]]' },
+  { t: 'Cocción y fermentación', d: '[[PENDIENTE: cómo es el proceso en la planta de Girardota]]' },
+  { t: 'Envasado y registro INVIMA', d: 'Cada lote sale con registro INVIMA, listo para venderse en Medellín y toda Antioquia.' },
+];
+const values = [
+  { t: 'Misión', d: '[[PENDIENTE: misión]]' },
+  { t: 'Visión', d: '[[PENDIENTE: visión]]' },
+  { t: 'Valores', d: '[[PENDIENTE: valores]]' },
+];
+---
+<Base
+  title="Nuestra historia"
+  description="Quintanorte es una cervecería artesanal de Girardota, Antioquia. Conoce nuestra historia, al maestro cervecero y cómo hacemos la cerveza del norte del Valle de Aburrá."
+  jsonLd={brewerySchema(Astro.site ?? new URL('https://quintanorte.pages.dev'))}
+>
+  <PageHeader eyebrow={`Nosotros · Desde ${site.foundedYear}`} title="Hecha en Girardota, con orgullo del norte" dark>
+    <p class="mt-4 max-w-2xl text-lg text-cream/85"><Txt value="[[PENDIENTE: historia de origen de Quintanorte]]" /></p>
+  </PageHeader>
+
+  <section class="container-q grid items-center gap-8 py-12 md:grid-cols-[2fr_3fr]" aria-labelledby="brewer-title">
+    <Photo alt="Retrato del maestro cervecero de Quintanorte" label="retrato del maestro cervecero" class="aspect-square w-full rounded-card" sizes="(min-width: 768px) 40vw, 100vw" />
+    <div>
+      <p class="eyebrow">Maestro cervecero</p>
+      <h2 id="brewer-title" class="mt-2 text-4xl"><Txt value="[[PENDIENTE: nombre del maestro cervecero]]" /></h2>
+      <p class="mt-4 text-lg text-ink-soft"><Txt value="[[PENDIENTE: biografía corta y filosofía cervecera]]" /></p>
+    </div>
+  </section>
+
+  <section class="bg-sand" aria-labelledby="process-title">
+    <div class="container-q py-12">
+      <h2 id="process-title" class="text-3xl sm:text-4xl">Así hacemos nuestra cerveza</h2>
+      <ol class="mt-6 grid gap-4 md:grid-cols-3">
+        {steps.map((s, i) => (
+          <li class="rounded-card bg-white p-5"><p class="font-display text-4xl font-extrabold text-copper">{i + 1}</p><h3 class="mt-1 text-xl">{s.t}</h3><p class="mt-1 text-ink-soft"><Txt value={s.d} /></p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="container-q py-12" aria-labelledby="values-title">
+    <h2 id="values-title" class="text-3xl sm:text-4xl">Lo que nos mueve</h2>
+    <div class="mt-6 grid gap-4 md:grid-cols-3">
+      {values.map((v) => <div class="rounded-card border border-line bg-white p-5"><h3 class="text-xl">{v.t}</h3><p class="mt-2 text-ink-soft"><Txt value={v.d} /></p></div>)}
+    </div>
+  </section>
+
+  <section class="container-q grid items-center gap-8 pb-12 md:grid-cols-2" aria-labelledby="pride-title">
+    <div>
+      <p class="eyebrow">Orgullo de Girardota</p>
+      <h2 id="pride-title" class="mt-2 text-3xl sm:text-4xl">La cerveza de las fiestas del pueblo</h2>
+      <p class="mt-3 text-lg text-ink-soft">Crecimos en las fiestas municipales, las ferias y los parques del norte del Valle de Aburrá. <Txt value="[[PENDIENTE: cómo apoyan a la comunidad y a los proveedores locales]]" /></p>
+    </div>
+    <Photo alt="Comunidad de Girardota en una fiesta municipal" label="foto de comunidad o fiestas municipales (sin menores)" class="aspect-[4/3] w-full rounded-card" sizes="(min-width: 768px) 50vw, 100vw" />
+  </section>
+
+  <section class="bg-sand">
+    <div class="container-q flex flex-col gap-3 py-10 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h2 class="text-2xl">Ven a conocernos</h2>
+        <p class="text-ink-soft"><Txt value={site.address.street} />, Girardota · <Txt value={site.openingHours} /></p>
+      </div>
+      <a href="/donde-encontrarnos" class="btn-outline">Dónde encontrarnos</a>
+    </div>
+  </section>
+</Base>

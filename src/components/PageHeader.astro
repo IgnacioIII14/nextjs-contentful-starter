@@ -1,0 +1,17 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  dark?: boolean;
+}
+const { eyebrow, title, lead, dark = false } = Astro.props;
+---
+<section class:list={[dark ? 'on-dark bg-ink text-cream' : 'bg-sand']}>
+  <div class="container-q py-10 sm:py-14">
+    {eyebrow && <p class:list={['eyebrow', dark && 'text-cream/80']}>{eyebrow}</p>}
+    <h1 class="mt-2 max-w-3xl text-4xl sm:text-6xl">{title}</h1>
+    {lead && <p class:list={['mt-4 max-w-2xl text-lg', dark ? 'text-cream/85' : 'text-ink-soft']}>{lead}</p>}
+    <slot />
+  </div>
+</section>

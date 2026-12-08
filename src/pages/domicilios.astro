@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Txt from '../components/Txt.astro';
+import { getZones } from '../lib/zones';
+import { formatCOP } from '../lib/format';
+import { legal } from '../config/legal';
+import { waMessages, whatsappUrl } from '../lib/whatsapp';
+
+const zones = await getZones();
+const money = (v: number | null) => (v === null ? null : formatCOP(v));
+---
+<Base
+  title="Domicilios de cerveza artesanal en el norte del Valle de Aburrá"
+  description="Domicilios de cerveza Quintanorte en Girardota (jueves a sábado), Copacabana, Barbosa, Bello y Medellín. Zonas, días de entrega, costos y pedido mínimo."
+  waMessage={waMessages.domicilios}
+>
+  <PageHeader eyebrow="Domicilios" title="Quintanorte fría, hasta tu casa" lead="Hacemos domicilios en el norte del Valle de Aburrá. Arma tu pedido en la web y lo confirmamos por WhatsApp." />
+
+  <section class="container-q py-10" aria-labelledby="zones-title">
+    <h2 id="zones-title" class="text-3xl">Zonas, días y costos</h2>
+    <div class="mt-5 overflow-x-auto rounded-card border border-line bg-white">
+      <table class="w-full min-w-[560px] text-left">
+        <caption class="sr-only">Zonas de entrega con días, costo del domicilio y pedido mínimo</caption>
+        <thead class="bg-sand text-sm">
+          <tr><th scope="col" class="p-3">Zona</th><th scope="col" class="p-3">Días de entrega</th><th scope="col" class="p-3">Domicilio</th><th scope="col" class="p-3">Pedido mínimo</th></tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          {zones.map((z) => (
+            <tr>
+              <th scope="row" class="p-3 font-bold">{z.name}</th>
+              <td class="p-3"><Txt value={z.deliveryDays.join(', ')} /></td>
+              <td class="p-3">{money(z.feeCOP) ?? <span class="pending">[[PENDIENTE: costo]]</span>}</td>
+              <td class="p-3">{money(z.minOrderCOP) ?? <span class="pending">[[PENDIENTE: mínimo]]</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3 text-sm text-ink-soft">Precios con impuestos incluidos. ¿Estás en otro municipio? <a href={whatsappUrl(waMessages.domicilios)} target="_blank" rel="noopener" data-wa-source="domicilios">Pregúntanos por WhatsApp</a>.</p>
+  </section>
+
+  <section class="bg-sand" aria-labelledby="how-title">
+    <div class="container-q py-10">
+      <h2 id="how-title" class="text-3xl">Cómo funciona</h2>
+      <ol class="mt-5 grid gap-4 md:grid-cols-3">
+        <li class="rounded-card bg-white p-5"><p class="font-display text-4xl font-extrabold text-copper">1</p><h3 class="mt-1 text-xl">Arma tu pedido</h3><p class="mt-1 text-ink-soft">Elige tus cervezas y agrégalas al pedido.</p></li>
+        <li class="rounded-card bg-white p-5"><p class="font-display text-4xl font-extrabold text-copper">2</p><h3 class="mt-1 text-xl">Confirma por WhatsApp</h3><p class="mt-1 text-ink-soft">Te enviamos el total y acordamos el pago y la hora.</p></li>
+        <li class="rounded-card bg-white p-5"><p class="font-display text-4xl font-extrabold text-copper">3</p><h3 class="mt-1 text-xl">Recibe en tu día</h3><p class="mt-1 text-ink-soft">Entregamos en el día asignado a tu zona.</p></li>
+      </ol>
+      <div class="mt-6 flex items-start gap-3 rounded-card border-2 border-ink bg-white p-4">
+        <svg class="mt-0.5 shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M7 10h4M7 14h6" /></svg>
+        <p><b>{legal.idOnDelivery}</b> Solo entregamos a mayores de {legal.legalAge} años.</p>
+      </div>
+      <a href="/cervezas" class="btn-primary mt-6">Hacer mi pedido</a>
+    </div>
+  </section>
+</Base>

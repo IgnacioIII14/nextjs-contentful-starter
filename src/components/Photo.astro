@@ -1,0 +1,42 @@
+---
+/**
+ * Optimized image (AVIF/WebP, responsive, lazy by default). When the photo is
+ * not available yet it renders a visible placeholder instead of a stock image.
+ */
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src?: ImageMetadata;
+  alt: string;
+  /** Short label for the placeholder, e.g. "foto de la cerveza". */
+  label?: string;
+  class?: string;
+  sizes?: string;
+  widths?: number[];
+  priority?: boolean;
+  /** Where the placeholder label sits (top avoids overlapping hero text). */
+  labelPos?: 'center' | 'top';
+}
+const { src, alt, label = 'foto', class: cls = '', sizes = '100vw', widths = [400, 800, 1200], priority = false, labelPos = 'center' } = Astro.props;
+---
+{src ? (
+  <Picture
+    src={src}
+    alt={alt}
+    formats={['avif', 'webp']}
+    widths={widths}
+    sizes={sizes}
+    loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : 'auto'}
+    class:list={['object-cover', cls]}
+  />
+) : (
+  <div
+    role="img"
+    aria-label={alt}
+    class:list={['flex justify-center bg-sand', labelPos === 'top' ? 'items-start pt-20' : 'items-center', 'bg-[repeating-linear-gradient(135deg,transparent_0_14px,rgba(31,29,26,.04)_14px_28px)] p-4 text-center', cls]}
+  >
+    <span class="pending" aria-hidden="true">[[PENDIENTE: {label}]]</span>
+  </div>
+)}

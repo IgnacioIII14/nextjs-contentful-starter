@@ -1,7 +1,168 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import BeerCard from '../components/BeerCard.astro';
+import EventCard from '../components/EventCard.astro';
+import Txt from '../components/Txt.astro';
+import { site } from '../config/site';
+import { getEvents } from '../lib/events';
+import { getZones } from '../lib/zones';
+import { brewerySchema } from '../lib/schema';
+import { isPending } from '../lib/format';
+
+const beers = (await getCollection('beers')).sort((a, b) => a.data.order - b.data.order);
+const featured = beers.filter((b) => b.data.featured).slice(0, 4);
+const limited = beers.find((b) => b.data.limitedEdition);
+const { upcoming } = await getEvents();
+const nextEvent = upcoming[0];
+const zones = await getZones();
+const points = await getCollection('points');
+const siteUrl = Astro.site ?? new URL('https://quintanorte.pages.dev');
+const hashtagPending = isPending(site.hashtag);
 ---
-<Base title="Quintanorte Cervecería">
-  <section class="container-q py-16"><h1 class="text-5xl">La cerveza del norte, hecha en Girardota</h1>
-  <button class="btn-primary mt-6" data-add-to-cart data-sku="T1" data-name="Prueba" data-price="10000">Agregar</button></section>
+<Base
+  title={site.name}
+  description="Cerveza artesanal de Girardota, Antioquia. La cerveza del norte del Valle de Aburrá: pide a domicilio, encuéntranos en eventos y puntos de venta, o lleva Quintanorte a tu negocio."
+  jsonLd={brewerySchema(siteUrl)}
+>
+  <!-- Hero -->
+  <section class="on-dark relative isolate overflow-hidden bg-ink text-cream">
+    <Photo alt="Cerveza Quintanorte servida en un evento en Girardota" label="foto principal: producto o brindis en evento" class="absolute inset-0 -z-10 h-full w-full opacity-60" priority labelPos="top" />
+    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/60 to-ink/10"></div>
+    <div class="container-q flex min-h-[70vh] flex-col justify-end gap-5 py-12 sm:min-h-[78vh]">
+      <p class="eyebrow text-cream/85">Cervecería artesanal · Girardota, Antioquia</p>
+      <h1 class="max-w-3xl text-5xl sm:text-7xl">La cerveza del norte, hecha en Girardota</h1>
+      <p class="max-w-xl text-lg text-cream/85">Cerveza artesanal para el norte del Valle de Aburrá: en la fiesta, en el bar del parque y a domicilio.</p>
+      <div class="flex flex-wrap gap-3">
+        <a href="/domicilios" class="btn-primary">Pide a domicilio</a>
+        <a href="/cervezas" class="btn-light">Ver cervezas</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hashtag strip -->
+  <div class="overflow-hidden bg-copper py-3 text-white" aria-hidden={hashtagPending ? undefined : 'true'}>
+    {hashtagPending ? (
+      <p class="container-q font-display text-xl font-extrabold"><Txt value={site.hashtag} /></p>
+    ) : (
+      <p class="marquee font-display text-xl font-extrabold whitespace-nowrap">{Array(12).fill(site.hashtag).join(' · ')}</p>
+    )}
+  </div>
+
+  <!-- Line-up -->
+  <section class="bg-sand" aria-labelledby="lineup-title">
+    <div class="container-q py-12 sm:py-16">
+      <div class="flex items-end justify-between gap-4">
+        <h2 id="lineup-title" class="text-3xl sm:text-5xl">La familia Quintanorte</h2>
+        <a href="/cervezas" class="shrink-0 font-semibold">Ver todas</a>
+      </div>
+      <div class="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">{featured.map((b) => <BeerCard beer={b} />)}</div>
+    </div>
+  </section>
+
+  <!-- Limited edition -->
+  {limited && (
+    <section class="container-q grid items-center gap-8 py-12 sm:py-16 md:grid-cols-2" aria-labelledby="limited-title">
+      <Photo src={limited.data.image} alt={limited.data.imageAlt ?? `Edición limitada ${limited.data.name}`} label="foto del lanzamiento de temporada" class="aspect-square w-full rounded-card" sizes="(min-width: 768px) 50vw, 100vw" />
+      <div>
+        <p class="eyebrow">Edición limitada</p>
+        <h2 id="limited-title" class="mt-2 text-4xl sm:text-5xl"><Txt value={limited.data.name} /></h2>
+        <p class="mt-2 font-semibold"><Txt value={limited.data.style} /> · {limited.data.abv !== null ? `${limited.data.abv}% ABV` : <span class="pending">[[PENDIENTE: ABV]]</span>}</p>
+        <p class="mt-4 text-lg text-ink-soft"><Txt value={limited.data.description} /></p>
+        <p class="mt-2 font-bold">Disponible por tiempo limitado. Cuando se acaba, se acaba.</p>
+        <a href={`/cervezas/${limited.data.slug}`} class="btn-primary mt-6">Pídela antes de que se acabe</a>
+      </div>
+    </section>
+  )}
+
+  <!-- Next event -->
+  <section class="border-y border-line bg-white" aria-labelledby="event-title">
+    <div class="container-q grid gap-6 py-12 md:grid-cols-[1fr_2fr] md:items-center">
+      <div>
+        <p class="eyebrow">Agenda</p>
+        <h2 id="event-title" class="mt-2 text-3xl sm:text-4xl">Próximo evento</h2>
+        <a href="/eventos" class="mt-3 inline-block font-semibold">Ver agenda completa</a>
+      </div>
+      {nextEvent ? <EventCard event={nextEvent} showImage={false} /> : (
+        <p class="rounded-card bg-sand p-6 text-lg">Pronto anunciaremos nuestra próxima feria o festival. Síguenos en <a href={site.social.instagram} target="_blank" rel="noopener">Instagram</a> para enterarte primero.</p>
+      )}
+    </div>
+  </section>
+
+  <!-- Story -->
+  <section class="container-q grid items-center gap-8 py-12 sm:py-16 md:grid-cols-2" aria-labelledby="story-title">
+    <Photo alt="Maestro cervecero de Quintanorte en la planta de Girardota" label="foto del maestro cervecero" class="aspect-[4/3] w-full rounded-card" sizes="(min-width: 768px) 50vw, 100vw" />
+    <div>
+      <p class="eyebrow">Desde <Txt value={site.foundedYear} /></p>
+      <h2 id="story-title" class="mt-2 text-3xl sm:text-5xl">Nacimos en Girardota para hacer la cerveza del norte</h2>
+      <p class="mt-4 text-lg text-ink-soft">Somos una cervecería artesanal del norte del Valle de Aburrá. Hacemos cerveza con registro INVIMA y la llevamos a las fiestas, ferias y bares de nuestra región.</p>
+      <a href="/nosotros" class="btn-outline mt-6">Nuestra historia</a>
+    </div>
+  </section>
+
+  <!-- Club -->
+  <section class="on-dark bg-ink text-cream" aria-labelledby="club-title">
+    <div class="container-q flex flex-col gap-5 py-12 sm:py-16 md:flex-row md:items-center md:justify-between">
+      <div class="max-w-2xl">
+        <p class="eyebrow text-cream/80">Club Quintanorte</p>
+        <h2 id="club-title" class="mt-2 text-3xl sm:text-5xl">Prueba primero, entérate primero</h2>
+        <p class="mt-3 text-cream/85">Lanzamientos, preventas y eventos para los de la casa. Beneficios: <span class="pending">[[PENDIENTE: beneficios del Club]]</span></p>
+      </div>
+      <a href="/club?src=inicio" class="btn-primary shrink-0">Únete al Club</a>
+    </div>
+  </section>
+
+  <!-- Delivery -->
+  <section class="container-q py-12 sm:py-16" aria-labelledby="delivery-title">
+    <h2 id="delivery-title" class="text-3xl sm:text-5xl">Pide a domicilio</h2>
+    <p class="mt-3 max-w-2xl text-lg text-ink-soft">Llevamos Quintanorte a tu casa en el norte del Valle de Aburrá. Arma tu pedido y lo confirmamos por WhatsApp.</p>
+    <ul class="mt-5 flex flex-wrap gap-2">
+      {zones.map((z) => <li class="chip bg-white"><b>{z.name}</b>&nbsp;·&nbsp;<Txt value={z.deliveryDays.join(', ')} /></li>)}
+    </ul>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a href="/cervezas" class="btn-primary">Hacer mi pedido</a>
+      <a href="/domicilios" class="btn-outline">Zonas, días y costos</a>
+    </div>
+  </section>
+
+  <!-- Where to buy + B2B -->
+  <section class="bg-sand" aria-labelledby="b2b-title">
+    <div class="container-q grid gap-5 py-12 sm:py-16 md:grid-cols-3">
+      <div class="rounded-card bg-white p-6">
+        <h2 class="text-2xl">¿Dónde comprar?</h2>
+        <p class="mt-2 text-ink-soft">{points.length > 1 ? `${points.length} puntos de venta` : 'Puntos de venta'} en Girardota y el norte del Valle de Aburrá.</p>
+        <a href="/donde-encontrarnos" class="mt-4 inline-flex min-h-11 items-center font-semibold">Ver puntos de venta</a>
+      </div>
+      <div class="rounded-card bg-white p-6">
+        <p class="eyebrow">Para negocios</p>
+        <h2 id="b2b-title" class="mt-1 text-2xl">Vende Quintanorte en tu bar o evento</h2>
+        <p class="mt-2 text-ink-soft">Barriles, equipos en comodato, material para tu punto y capacitación.</p>
+        <a href="/negocios" class="mt-4 inline-flex min-h-11 items-center font-semibold">Quiero ser aliado</a>
+      </div>
+      <div class="rounded-card bg-white p-6">
+        <p class="eyebrow">Maquila</p>
+        <h2 class="mt-1 text-2xl">Tu cerveza de la casa</h2>
+        <p class="mt-2 text-ink-soft">Producimos la cerveza de tu restaurante o tu marca, con registro INVIMA.</p>
+        <a href="/maquila" class="mt-4 inline-flex min-h-11 items-center font-semibold">Conoce cómo funciona</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Social -->
+  <section class="container-q py-12 text-center" aria-labelledby="social-title">
+    <h2 id="social-title" class="text-3xl">Síguenos @quintanorte_cerveceria</h2>
+    <p class="mt-2 text-ink-soft">Eventos, lanzamientos y la vida cervecera del norte.</p>
+    <a href={site.social.instagram} target="_blank" rel="noopener" class="btn-outline mt-5">Ver Instagram</a>
+  </section>
 </Base>
+
+<style>
+  .marquee {
+    animation: marquee 40s linear infinite;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+</style>

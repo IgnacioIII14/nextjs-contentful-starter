@@ -1,0 +1,111 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Txt from '../components/Txt.astro';
+import { waMessages } from '../lib/whatsapp';
+
+const points = await getCollection('points');
+const order = ['Girardota', 'Copacabana', 'Barbosa', 'Bello', 'Medellín'];
+const rank = (m: string) => (order.indexOf(m) === -1 ? 99 : order.indexOf(m));
+const municipalities = [...new Set(points.map((p) => p.data.municipality))].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+const typeLabel = { bar: 'Bar', restaurante: 'Restaurante', tienda: 'Tienda' } as const;
+const mapsUrl = (p: (typeof points)[number]['data']) =>
+  p.mapUrl ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.name}, ${p.address}, ${p.municipality}, Antioquia`)}`;
+---
+<Base
+  title="Dónde comprar cerveza Quintanorte"
+  description="Puntos de venta de cerveza artesanal Quintanorte en Girardota, Copacabana, Barbosa, Bello y Medellín: bares, restaurantes y tiendas, algunos con grifo."
+  waMessage={waMessages.puntos}
+>
+  <PageHeader eyebrow="Puntos de venta" title="Dónde encontrarnos" lead="Bares, restaurantes y tiendas del norte del Valle de Aburrá donde hay Quintanorte. Girardota primero, claro." />
+
+  <section class="container-q py-8">
+    <div class="grid gap-4 sm:grid-cols-[240px_1fr] sm:items-end">
+      <label>
+        <span class="field-label">Municipio</span>
+        <select class="field" data-filter-muni>
+          <option value="">Todos los municipios</option>
+          {municipalities.map((m) => <option value={m}>{m}</option>)}
+        </select>
+      </label>
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrar por tipo">
+        {['todos', 'bar', 'restaurante', 'tienda', 'grifo'].map((t, i) => (
+          <button type="button" class="chip aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-cream" aria-pressed={i === 0 ? 'true' : 'false'} data-filter-type={t}>
+            {t === 'todos' ? 'Todos' : t === 'grifo' ? 'Con grifo' : typeLabel[t as keyof typeof typeLabel]}
+          </button>
+        ))}
+      </div>
+    </div>
+    <p class="sr-only" aria-live="polite" data-points-status></p>
+
+    <div class="mt-8 space-y-8">
+      {municipalities.map((m) => (
+        <section data-muni-group={m} aria-labelledby={`m-${m}`}>
+          <h2 id={`m-${m}`} class="text-2xl">{m}</h2>
+          <ul class="mt-3 grid gap-3 md:grid-cols-2">
+            {points.filter((p) => p.data.municipality === m).map((p) => (
+              <li class="rounded-card border border-line bg-white p-4" data-point data-muni={m} data-type={p.data.type} data-tap={p.data.hasTap ? 'true' : 'false'}>
+                <div class="flex items-start justify-between gap-3">
+                  <h3 class="font-sans text-lg font-bold"><Txt value={p.data.name} /></h3>
+                  <span class="shrink-0 rounded-full bg-sand px-2.5 py-0.5 text-xs font-bold">{typeLabel[p.data.type]}{p.data.hasTap && ' · Grifo'}</span>
+                </div>
+                <p class="mt-1 text-sm text-ink-soft"><Txt value={p.data.address} /></p>
+                <div class="mt-2 flex gap-4">
+                  <a href={mapsUrl(p.data)} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center font-semibold">Cómo llegar</a>
+                  {p.data.instagram && <a href={p.data.instagram} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center font-semibold">Instagram</a>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <section class="container-q pb-10" aria-labelledby="map-title">
+    <h2 id="map-title" class="text-2xl">Mapa del norte del Valle de Aburrá</h2>
+    <iframe
+      title="Mapa de Girardota y el norte del Valle de Aburrá (OpenStreetMap)"
+      src="https://www.openstreetmap.org/export/embed.html?bbox=-75.60%2C6.25%2C-75.30%2C6.50&layer=mapnik&marker=6.379%2C-75.445"
+      loading="lazy"
+      class="mt-4 aspect-[4/3] w-full rounded-card border border-line sm:aspect-[16/7]"
+    ></iframe>
+    <p class="mt-2 text-sm text-ink-soft">Mapa © colaboradores de OpenStreetMap. Usa “Cómo llegar” en cada punto para abrir Google Maps.</p>
+  </section>
+
+  <section class="bg-sand">
+    <div class="container-q flex flex-col gap-3 py-10 sm:flex-row sm:items-center sm:justify-between">
+      <h2 class="text-2xl">¿Quieres ser punto Quintanorte?</h2>
+      <a href="/negocios?src=puntos" class="btn-primary">Escríbenos</a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const muni = document.querySelector<HTMLSelectElement>('[data-filter-muni]')!;
+  const typeBtns = document.querySelectorAll<HTMLButtonElement>('[data-filter-type]');
+  const status = document.querySelector<HTMLElement>('[data-points-status]')!;
+  let type = 'todos';
+  function apply() {
+    let shown = 0;
+    document.querySelectorAll<HTMLElement>('[data-point]').forEach((el) => {
+      const okM = !muni.value || el.dataset.muni === muni.value;
+      const okT = type === 'todos' || (type === 'grifo' ? el.dataset.tap === 'true' : el.dataset.type === type);
+      el.hidden = !(okM && okT);
+      if (!el.hidden) shown++;
+    });
+    document.querySelectorAll<HTMLElement>('[data-muni-group]').forEach((g) => {
+      g.hidden = !g.querySelector('[data-point]:not([hidden])');
+    });
+    status.textContent = `${shown} puntos de venta`;
+  }
+  muni.addEventListener('change', apply);
+  typeBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      type = b.dataset.filterType!;
+      typeBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      apply();
+    }),
+  );
+</script>

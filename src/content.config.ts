@@ -51,6 +51,8 @@ const events = defineCollection({
   loader: glob({ pattern: '**/[^_]*.md', base: './src/content/events' }),
   schema: ({ image }) =>
     z.object({
+      /** Drafts (e.g. the template file) are never published. */
+      draft: z.boolean().default(false),
       title: text,
       date: z.coerce.date(),
       endDate: z.coerce.date().optional(),

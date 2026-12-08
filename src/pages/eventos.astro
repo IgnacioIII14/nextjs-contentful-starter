@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import EventCard from '../components/EventCard.astro';
+import Photo from '../components/Photo.astro';
+import { getEvents } from '../lib/events';
+import { eventSchema } from '../lib/schema';
+import { site } from '../config/site';
+import { waMessages } from '../lib/whatsapp';
+
+const { upcoming, past } = await getEvents();
+const pageUrl = new URL('/eventos', Astro.site).href;
+---
+<Base
+  title="Eventos y ferias cerveceras"
+  description="Agenda de Quintanorte: fiestas municipales, ferias y festivales cerveceros en Girardota, Medellín y el norte del Valle de Aburrá. Cerveza artesanal para eventos."
+  jsonLd={upcoming.map((e) => eventSchema(e.data, pageUrl))}
+  waMessage={waMessages.eventos}
+>
+  <PageHeader eyebrow="Agenda" title="Eventos" lead="Encuéntranos en ferias, fiestas municipales y festivales cerveceros del Valle de Aburrá." />
+
+  <section class="container-q py-10" aria-labelledby="up-title">
+    <h2 id="up-title" class="text-3xl">Próximos eventos</h2>
+    {upcoming.length ? (
+      <div class="mt-5 grid gap-5 md:grid-cols-2">{upcoming.map((e) => <EventCard event={e} />)}</div>
+    ) : (
+      <p class="mt-4 rounded-card bg-sand p-6 text-lg">Pronto anunciaremos nuestra próxima fecha. Síguenos en <a href={site.social.instagram} target="_blank" rel="noopener">Instagram</a> o <a href="/club?src=eventos">únete al Club</a> para enterarte primero.</p>
+    )}
+  </section>
+
+  {past.length > 0 && (
+    <section class="container-q pb-12" aria-labelledby="past-title">
+      <h2 id="past-title" class="text-3xl">Eventos pasados</h2>
+      <div class="mt-5 grid gap-6 md:grid-cols-2">
+        {past.map((e) => (
+          <article>
+            <h3 class="text-xl">{e.data.title} · {e.data.municipality}</h3>
+            <div class="mt-3 grid grid-cols-3 gap-1">
+              {(e.data.gallery.length ? e.data.gallery : [e.data.image]).slice(0, 6).map((img) => (
+                <Photo src={img} alt={`Foto de ${e.data.title}`} label="foto del evento" class="aspect-square w-full" sizes="33vw" widths={[300, 600]} />
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="bg-sand">
+    <div class="container-q flex flex-col gap-3 py-10 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h2 class="text-2xl">¿Organizas un evento en Medellín o el norte?</h2>
+        <p class="text-ink-soft">Barra con chopera, barriles y cerveza artesanal para tu evento.</p>
+      </div>
+      <a href="/negocios?src=eventos" class="btn-primary">Cotiza con nosotros</a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Hide events that ended after the last build (static site).
+  const now = Date.now();
+  document.querySelectorAll<HTMLElement>('[data-event-end]').forEach((el) => {
+    if (Number(el.dataset.eventEnd) < now) el.hidden = true;
+  });
+</script>
