@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import LeadForm from '../components/form/LeadForm.astro';
+import Field from '../components/form/Field.astro';
+import Txt from '../components/Txt.astro';
+import { waMessages } from '../lib/whatsapp';
+
+const steps = [
+  { t: 'Conversamos', d: 'Nos cuentas tu idea: estilo, volumen, formato y fechas.' },
+  { t: 'Desarrollamos la receta', d: 'Hacemos pruebas y ajustamos hasta que sea tu cerveza.' },
+  { t: 'Producimos y entregamos', d: 'En barril o envasada, con registro INVIMA.' },
+];
+const faqs = [
+  { q: '¿Cuál es el volumen mínimo?', a: '[[PENDIENTE: volumen mínimo por lote]]' },
+  { q: '¿Cuánto tarda un lote?', a: '[[PENDIENTE: tiempo de producción]]' },
+  { q: '¿Puede llevar mi marca?', a: '[[PENDIENTE: condiciones de etiqueta y registro]]' },
+];
+---
+<Base
+  title="Maquila de cerveza en Antioquia: tu cerveza de la casa"
+  description="Maquila de cerveza artesanal en Antioquia: producimos la cerveza de la casa para tu restaurante, bar o marca en Girardota, con registro INVIMA."
+  waMessage={waMessages.maquila}
+>
+  <PageHeader eyebrow="Maquila" title="Tu cerveza de la casa, hecha por nosotros" lead="Producimos la cerveza de tu restaurante, tu bar o tu marca en nuestra planta de Girardota, con registro INVIMA." dark />
+
+  <section class="container-q py-12" aria-labelledby="how-title">
+    <h2 id="how-title" class="text-3xl">Cómo funciona</h2>
+    <ol class="mt-6 grid gap-4 md:grid-cols-3">
+      {steps.map((s, i) => <li class="rounded-card border border-line bg-white p-5"><p class="font-display text-4xl font-extrabold text-copper">{i + 1}</p><h3 class="mt-1 text-xl">{s.t}</h3><p class="mt-1 text-ink-soft">{s.d}</p></li>)}
+    </ol>
+    <dl class="mt-8 divide-y divide-line rounded-card border border-line bg-white">
+      {faqs.map((f) => <div class="p-5"><dt class="font-bold">{f.q}</dt><dd class="mt-1 text-ink-soft"><Txt value={f.a} /></dd></div>)}
+    </dl>
+  </section>
+
+  <section class="bg-sand" aria-labelledby="quote-title">
+    <div class="container-q max-w-3xl py-12">
+      <div class="rounded-card bg-white p-5 sm:p-8">
+        <h2 id="quote-title" class="text-3xl">Cotiza tu cerveza</h2>
+        <p class="mt-1 mb-5 text-sm text-ink-soft">Los campos con * son obligatorios.</p>
+        <LeadForm kind="maquila" endpoint="/api/maquila" submitLabel="Solicitar cotización" successTitle="¡Gracias! Recibimos tu solicitud" successText="Te contactaremos para conocer tu proyecto. Si quieres, escríbenos por WhatsApp.">
+          <Field name="name" label="Nombre" required autocomplete="name" />
+          <Field name="company" label="Empresa o marca" required autocomplete="organization" />
+          <Field name="whatsapp" label="WhatsApp" type="tel" required autocomplete="tel-national" inputmode="tel" placeholder="300 123 4567" />
+          <Field name="email" label="Correo electrónico" type="email" required autocomplete="email" />
+          <Field name="volumeLiters" label="Volumen estimado (litros al mes)" type="number" required inputmode="numeric" min="1" />
+          <Field name="format" label="Formato" type="select" required options={[{ value: 'barril', label: 'Barril' }, { value: 'botella', label: 'Botella' }, { value: 'lata', label: 'Lata' }, { value: 'mixto', label: 'Mixto' }]} />
+          <Field name="message" label="Cuéntanos tu idea" type="textarea" />
+        </LeadForm>
+      </div>
+    </div>
+  </section>
+</Base>

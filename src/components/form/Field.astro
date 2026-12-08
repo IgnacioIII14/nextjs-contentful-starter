@@ -1,0 +1,35 @@
+---
+/** Accessible form field: label, control, hint and error message wired with aria. */
+interface Option { value: string; label: string }
+interface Props {
+  name: string;
+  label: string;
+  type?: 'text' | 'email' | 'tel' | 'date' | 'number' | 'select' | 'textarea';
+  required?: boolean;
+  options?: readonly Option[];
+  hint?: string;
+  autocomplete?: string;
+  placeholder?: string;
+  inputmode?: 'numeric' | 'tel' | 'email' | 'text' | 'decimal';
+  min?: string;
+  max?: string;
+}
+const { name, label, type = 'text', required = false, options = [], hint, autocomplete, placeholder, inputmode, min, max } = Astro.props;
+const id = `f-${name}`;
+const describedBy = [hint && `${id}-hint`, `${id}-err`].filter(Boolean).join(' ');
+---
+<div>
+  <label for={id} class="field-label">{label}{required ? <span aria-hidden="true"> *</span> : <span class="font-normal text-ink-soft"> (opcional)</span>}</label>
+  {hint && <p id={`${id}-hint`} class="-mt-0.5 mb-1 text-sm text-ink-soft">{hint}</p>}
+  {type === 'select' ? (
+    <select id={id} name={name} class="field" required={required} aria-describedby={describedBy} autocomplete={autocomplete}>
+      <option value="">Elige una opción</option>
+      {options.map((o) => <option value={o.value}>{o.label}</option>)}
+    </select>
+  ) : type === 'textarea' ? (
+    <textarea id={id} name={name} rows="4" class="field py-2" required={required} aria-describedby={describedBy} placeholder={placeholder} maxlength="2000"></textarea>
+  ) : (
+    <input id={id} name={name} type={type} class="field" required={required} aria-describedby={describedBy} autocomplete={autocomplete} placeholder={placeholder} inputmode={inputmode} min={min} max={max} />
+  )}
+  <p id={`${id}-err`} class="mt-1 text-sm font-semibold text-danger" data-error-for={name}></p>
+</div>

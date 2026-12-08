@@ -1,0 +1,11 @@
+# Cloudflare Pages configuration (used by `wrangler pages dev` and deploys).
+name = "quintanorte"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "quintanorte-db"
+# Replace with the id printed by `wrangler d1 create quintanorte-db` (see DEPLOY.md).
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

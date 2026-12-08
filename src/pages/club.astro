@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import LeadForm from '../components/form/LeadForm.astro';
+import Field from '../components/form/Field.astro';
+import Txt from '../components/Txt.astro';
+import { municipalities } from '../config/site';
+import { waMessages } from '../lib/whatsapp';
+
+const benefits = [
+  'Preventas y acceso primero a las ediciones limitadas. [[PENDIENTE: confirmar]]',
+  'Invitaciones a eventos y catas. [[PENDIENTE: confirmar]]',
+  'Beneficios en domicilios. [[PENDIENTE: confirmar]]',
+];
+const today = new Date();
+const maxBirth = new Date(Date.UTC(today.getUTCFullYear() - 18, today.getUTCMonth(), today.getUTCDate())).toISOString().slice(0, 10);
+---
+<Base
+  title="Club Quintanorte"
+  description="Únete al Club Quintanorte: lanzamientos, ediciones limitadas y eventos de cerveza artesanal en Girardota y el Valle de Aburrá. Solo mayores de 18 años."
+  waMessage={waMessages.club}
+>
+  <PageHeader eyebrow="Club Quintanorte" title="Sé parte de la cerveza de Girardota" lead="Entérate primero de lanzamientos, preventas y eventos. Solo para mayores de 18 años." dark />
+
+  <div class="container-q grid gap-10 py-12 lg:grid-cols-[1fr_1.2fr]">
+    <section aria-labelledby="benefits-title">
+      <h2 id="benefits-title" class="text-3xl">Beneficios</h2>
+      <ul class="mt-4 space-y-3">
+        {benefits.map((b) => (
+          <li class="flex gap-3"><svg class="mt-1 shrink-0 text-hop" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg><span><Txt value={b} /></span></li>
+        ))}
+      </ul>
+    </section>
+    <section aria-labelledby="join-title" class="rounded-card border border-line bg-white p-5 sm:p-8">
+      <h2 id="join-title" class="text-3xl">Inscríbete</h2>
+      <p class="mt-1 mb-5 text-sm text-ink-soft">Los campos con * son obligatorios.</p>
+      <LeadForm kind="club" endpoint="/api/club" submitLabel="Unirme al Club" successTitle="¡Bienvenido al Club!" successText="Ya eres parte de Quintanorte. Te escribiremos con los próximos lanzamientos y eventos.">
+        <Field name="name" label="Nombre completo" required autocomplete="name" />
+        <Field name="whatsapp" label="WhatsApp" type="tel" required autocomplete="tel-national" inputmode="tel" placeholder="300 123 4567" />
+        <Field name="email" label="Correo electrónico" type="email" required autocomplete="email" />
+        <Field name="municipality" label="Municipio" type="select" required options={municipalities.map((m) => ({ value: m, label: m }))} />
+        <Field name="birthdate" label="Fecha de nacimiento" type="date" required autocomplete="bday" max={maxBirth} hint="La pedimos para confirmar que eres mayor de 18 años." />
+      </LeadForm>
+    </section>
+  </div>
+</Base>

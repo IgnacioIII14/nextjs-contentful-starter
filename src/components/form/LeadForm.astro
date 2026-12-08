@@ -1,0 +1,117 @@
+---
+/**
+ * Generic lead form: client validation (shared with the server), honeypot,
+ * Cloudflare Turnstile, POST to a Pages Function, success state with a
+ * prefilled WhatsApp link.
+ */
+import type { FormKind } from '../../lib/validation';
+
+interface Props {
+  kind: FormKind;
+  endpoint: string;
+  submitLabel: string;
+  successTitle: string;
+  successText: string;
+}
+const { kind, endpoint, submitLabel, successTitle, successText } = Astro.props;
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+---
+<form class="space-y-4" novalidate data-lead-form data-kind={kind} action={endpoint} method="post">
+  <slot />
+  <input type="hidden" name="source" value="web" data-source />
+  <div class="hidden" aria-hidden="true">
+    <label>No llenes este campo <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+  <div>
+    <label class="flex items-start gap-3 text-sm">
+      <input type="checkbox" name="consent" class="mt-0.5 size-6 shrink-0 accent-copper" aria-describedby="f-consent-err" />
+      <span>Autorizo a Quintanorte Cervecería a tratar mis datos personales según la <a href="/legal/datos" target="_blank">Política de tratamiento de datos</a> (Ley 1581 de 2012).</span>
+    </label>
+    <p id="f-consent-err" class="mt-1 text-sm font-semibold text-danger" data-error-for="consent"></p>
+  </div>
+  {siteKey && <div class="cf-turnstile" data-sitekey={siteKey} data-language="es" data-theme="light"></div>}
+  <p class="text-sm font-semibold text-danger" role="alert" data-form-error></p>
+  <button type="submit" class="btn-primary w-full sm:w-auto" data-submit>{submitLabel}</button>
+</form>
+<div hidden tabindex="-1" class="rounded-card border-2 border-hop bg-white p-6" data-lead-success>
+  <h3 class="text-2xl">{successTitle}</h3>
+  <p class="mt-2 text-ink-soft">{successText}</p>
+  <a href="#" target="_blank" rel="noopener" class="btn-whatsapp mt-4" data-success-wa data-wa-source={`form-${kind}`}>Escríbenos por WhatsApp</a>
+</div>
+{siteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+
+<script>
+  import { validators, type FormKind } from '../../lib/validation';
+  import { track, type QnEvent } from '../../lib/analytics';
+
+  const EVENTS: Record<FormKind, QnEvent> = { club: 'join_club', b2b: 'b2b_lead', maquila: 'maquila_lead' };
+
+  document.querySelectorAll<HTMLFormElement>('[data-lead-form]').forEach((form) => {
+    const kind = form.dataset.kind as FormKind;
+    const success = form.nextElementSibling as HTMLElement;
+    const formError = form.querySelector<HTMLElement>('[data-form-error]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+
+    // Campaign source from ?src= (event QR codes, Instagram, etc.)
+    const src = new URLSearchParams(location.search).get('src');
+    if (src) form.querySelector<HTMLInputElement>('[data-source]')!.value = src;
+
+    const showErrors = (errors: Record<string, string>) => {
+      form.querySelectorAll<HTMLElement>('[data-error-for]').forEach((el) => {
+        const name = el.dataset.errorFor!;
+        el.textContent = errors[name] ?? '';
+        const ctrl = form.elements.namedItem(name) as HTMLElement | null;
+        ctrl?.setAttribute('aria-invalid', errors[name] ? 'true' : 'false');
+      });
+      const first = Object.keys(errors)[0];
+      if (first) (form.elements.namedItem(first) as HTMLElement | null)?.focus();
+    };
+
+    const toObject = () => {
+      const fd = new FormData(form);
+      const o: Record<string, unknown> = {};
+      fd.forEach((v, k) => (o[k] = v));
+      o.consent = (form.elements.namedItem('consent') as HTMLInputElement).checked;
+      return o;
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      formError.textContent = '';
+      const data = toObject();
+      const result = validators[kind](data);
+      if (!result.ok) {
+        showErrors(result.errors);
+        formError.textContent = 'Revisa los campos marcados.';
+        return;
+      }
+      showErrors({});
+      submit.disabled = true;
+      submit.textContent = 'Enviando…';
+      try {
+        const res = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; errors?: Record<string, string>; message?: string; whatsappUrl?: string };
+        if (res.ok && body.ok) {
+          track(EVENTS[kind], { source: data.source });
+          form.hidden = true;
+          success.hidden = false;
+          const wa = success.querySelector<HTMLAnchorElement>('[data-success-wa]')!;
+          if (body.whatsappUrl) wa.href = body.whatsappUrl;
+          else wa.hidden = true;
+          success.focus({ preventScroll: true });
+          success.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        } else {
+          if (body.errors) showErrors(body.errors);
+          formError.textContent = body.message ?? 'No pudimos enviar el formulario. Intenta de nuevo en unos minutos.';
+          (window as unknown as { turnstile?: { reset: () => void } }).turnstile?.reset();
+        }
+      } catch {
+        formError.textContent = 'No hay conexión. Revisa tu internet e intenta de nuevo.';
+      } finally {
+        submit.disabled = false;
+        submit.textContent = submit.dataset.label ?? submit.textContent;
+      }
+    });
+    submit.dataset.label = submit.textContent ?? '';
+  });
+</script>

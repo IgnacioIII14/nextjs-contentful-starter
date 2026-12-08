@@ -5,7 +5,7 @@ import Logo from './Logo.astro';
 import Txt from './Txt.astro';
 import NewsletterBand from './NewsletterBand.astro';
 ---
-<NewsletterBand />
+{!Astro.url.pathname.startsWith('/club') && <NewsletterBand />}
 <footer class="on-dark bg-ink text-cream">
   <div class="container-q grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
     <div class="space-y-3 text-sm">

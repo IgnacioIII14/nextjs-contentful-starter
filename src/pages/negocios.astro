@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import LeadForm from '../components/form/LeadForm.astro';
+import Field from '../components/form/Field.astro';
+import Photo from '../components/Photo.astro';
+import { municipalities } from '../config/site';
+import { waMessages } from '../lib/whatsapp';
+
+const perks = [
+  { t: 'Equipos en comodato', d: 'Chopera y grifos para servir Quintanorte fría.' },
+  { t: 'Material para tu punto', d: 'Carta, vasos y material POP con la marca.' },
+  { t: 'Capacitación', d: 'Entrenamos a tu equipo en servicio y estilos de cerveza.' },
+  { t: 'Barras para eventos', d: 'Barriles y barra móvil para ferias, fiestas y eventos privados.' },
+];
+---
+<Base
+  title="Cerveza artesanal para bares, restaurantes y eventos"
+  description="Vende Quintanorte en tu bar o restaurante, o llévala a tu evento en Medellín y el Valle de Aburrá: barriles, equipos en comodato, material y capacitación."
+  waMessage={waMessages.negocios}
+>
+  <PageHeader eyebrow="Para negocios" title="Vende la cerveza de Girardota en tu negocio" lead="Cerveza artesanal con registro INVIMA para bares, restaurantes y organizadores de eventos en el Valle de Aburrá." />
+
+  <section class="container-q py-12" aria-labelledby="perks-title">
+    <h2 id="perks-title" class="text-3xl">Por qué ser punto aliado</h2>
+    <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {perks.map((p) => <li class="rounded-card border border-line bg-white p-5"><h3 class="text-xl">{p.t}</h3><p class="mt-2 text-ink-soft">{p.d}</p></li>)}
+    </ul>
+    <p class="mt-4 text-sm text-ink-soft">Condiciones comerciales: <span class="pending">[[PENDIENTE: condiciones de comodato y volúmenes]]</span></p>
+  </section>
+
+  <div class="container-q grid gap-10 pb-14 lg:grid-cols-[1fr_1.2fr]">
+    <Photo alt="Grifo de cerveza Quintanorte en un bar aliado" label="foto de grifo en un bar aliado" class="aspect-[4/5] w-full rounded-card" sizes="(min-width: 1024px) 40vw, 100vw" />
+    <section aria-labelledby="b2b-form-title" class="rounded-card border border-line bg-white p-5 sm:p-8">
+      <h2 id="b2b-form-title" class="text-3xl">Hablemos</h2>
+      <p class="mt-1 mb-5 text-sm text-ink-soft">Te contactamos en menos de <span class="pending">[[PENDIENTE: tiempo de respuesta]]</span>.</p>
+      <LeadForm kind="b2b" endpoint="/api/b2b" submitLabel="Enviar solicitud" successTitle="¡Gracias! Recibimos tu solicitud" successText="Nuestro equipo comercial te contactará pronto. Si quieres adelantar la conversación, escríbenos por WhatsApp.">
+        <Field name="businessName" label="Nombre del negocio" required autocomplete="organization" />
+        <Field name="businessType" label="Tipo de negocio" type="select" required options={[{ value: 'bar', label: 'Bar' }, { value: 'restaurante', label: 'Restaurante' }, { value: 'tienda', label: 'Tienda o licorera' }, { value: 'evento', label: 'Organizador de eventos' }, { value: 'otro', label: 'Otro' }]} />
+        <Field name="contactName" label="Nombre de contacto" required autocomplete="name" />
+        <Field name="whatsapp" label="WhatsApp" type="tel" required autocomplete="tel-national" inputmode="tel" placeholder="300 123 4567" />
+        <Field name="email" label="Correo electrónico" type="email" autocomplete="email" />
+        <Field name="municipality" label="Municipio" type="select" required options={municipalities.map((m) => ({ value: m, label: m }))} />
+        <Field name="message" label="Cuéntanos de tu negocio o evento" type="textarea" />
+      </LeadForm>
+    </section>
+  </div>
+</Base>

@@ -62,6 +62,13 @@
     outline-offset: 2px;
     border-radius: 4px;
   }
+  /* Keep focused fields clear of the sticky header. */
+  input,
+  select,
+  textarea,
+  [data-lead-success] {
+    scroll-margin-top: 7rem;
+  }
   .on-dark :focus-visible {
     outline-color: var(--color-gold);
   }

@@ -5,12 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build",
-    "preview": "wrangler pages dev dist",
-    "check": "astro check",
+    "build": "npm run check && astro build",
+    "preview": "astro build && wrangler pages dev dist",
+    "check": "astro check && tsc -p functions/tsconfig.json",
     "test": "vitest run",
-    "db:migrate:local": "wrangler d1 migrations apply quintanorte-db --local",
-    "db:migrate:remote": "wrangler d1 migrations apply quintanorte-db --remote"
+    "db:setup:local": "./scripts/db-setup.sh local",
+    "db:setup:remote": "./scripts/db-setup.sh remote"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
