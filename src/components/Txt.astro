@@ -1,0 +1,12 @@
+---
+/**
+ * Renders a string and highlights any [[PENDIENTE: …]] marker so missing
+ * business data stays visible on the page.
+ */
+interface Props {
+  value?: string | number | null;
+}
+const { value = '' } = Astro.props;
+const parts = String(value ?? '').split(/(\[\[PENDIENTE[^\]]*\]\])/g);
+---
+{parts.map((p) => (p.startsWith('[[PENDIENTE') ? <span class="pending">{p}</span> : p))}

@@ -1,0 +1,166 @@
+---
+/**
+ * Phase 1 "cart to WhatsApp": the visitor builds an order and sends it as a
+ * prefilled WhatsApp message. Phase 2 replaces the send step with Wompi checkout.
+ */
+import { getZones } from '../lib/zones';
+import { legal } from '../config/legal';
+
+const zones = await getZones();
+---
+<div id="cart" hidden class="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+  <div class="absolute inset-0 bg-ink/50" data-cart-close></div>
+  <div class="absolute inset-x-0 bottom-0 flex max-h-[90vh] flex-col rounded-t-2xl bg-cream shadow-2xl sm:inset-y-0 sm:right-0 sm:left-auto sm:max-h-none sm:w-[420px] sm:rounded-none">
+    <div class="flex items-center justify-between border-b border-line px-5 py-4">
+      <h2 id="cart-title" class="text-2xl">Tu pedido</h2>
+      <button type="button" class="flex size-11 items-center justify-center rounded-md hover:bg-sand" data-cart-close aria-label="Cerrar pedido">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+    <div class="flex-1 overflow-y-auto px-5 py-4">
+      <p data-cart-empty class="py-8 text-center text-ink-soft">Tu pedido está vacío. <a href="/cervezas">Ver cervezas</a></p>
+      <ul data-cart-list class="divide-y divide-line"></ul>
+    </div>
+    <div class="space-y-3 border-t border-line px-5 py-4" data-cart-footer>
+      <label class="block">
+        <span class="field-label">Municipio de entrega</span>
+        <select class="field" data-cart-zone>
+          {zones.map((z) => z.municipalities.map((m) => <option value={m}>{m}</option>))}
+          <option value="Otro">Otro municipio</option>
+        </select>
+      </label>
+      <p class="text-sm text-ink-soft" data-cart-zone-info aria-live="polite"></p>
+      <div class="flex justify-between font-bold"><span>Subtotal (impuestos incluidos)</span><span data-cart-subtotal>$ 0</span></div>
+      <p class="text-sm font-semibold text-danger" data-cart-error aria-live="polite"></p>
+      <a href="#" target="_blank" rel="noopener" class="btn-whatsapp w-full" data-cart-send data-wa-source="cart">Enviar pedido por WhatsApp</a>
+      <p class="text-xs text-ink-soft">{legal.idOnDelivery} Solo entregamos a mayores de {legal.legalAge} años.</p>
+    </div>
+  </div>
+</div>
+<script type="application/json" id="zones-data" set:html={JSON.stringify(zones)} />
+
+<script>
+  import { addItem, cartCount, readCart, setQty } from '../lib/cart';
+  import { buildOrderMessage, checkOrder, type Zone } from '../lib/order';
+  import { formatCOP } from '../lib/format';
+  import { whatsappUrl } from '../lib/whatsapp';
+  import { track } from '../lib/analytics';
+
+  const zones = JSON.parse(document.getElementById('zones-data')!.textContent || '[]') as Zone[];
+  const root = document.getElementById('cart')!;
+  const list = root.querySelector<HTMLUListElement>('[data-cart-list]')!;
+  const empty = root.querySelector<HTMLElement>('[data-cart-empty]')!;
+  const footer = root.querySelector<HTMLElement>('[data-cart-footer]')!;
+  const zoneSel = root.querySelector<HTMLSelectElement>('[data-cart-zone]')!;
+  const zoneInfo = root.querySelector<HTMLElement>('[data-cart-zone-info]')!;
+  const subtotalEl = root.querySelector<HTMLElement>('[data-cart-subtotal]')!;
+  const errorEl = root.querySelector<HTMLElement>('[data-cart-error]')!;
+  const send = root.querySelector<HTMLAnchorElement>('[data-cart-send]')!;
+  let lastFocus: HTMLElement | null = null;
+
+  const ZONE_KEY = 'qn_zone';
+  try {
+    const z = localStorage.getItem(ZONE_KEY);
+    if (z) zoneSel.value = z;
+  } catch {}
+
+  function render() {
+    const items = readCart();
+    const count = cartCount(items);
+    document.querySelectorAll<HTMLElement>('[data-cart-count]').forEach((el) => {
+      el.textContent = String(count);
+      el.hidden = count === 0;
+    });
+    empty.hidden = items.length > 0;
+    footer.hidden = items.length === 0;
+    list.replaceChildren(
+      ...items.map((i) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-center gap-3 py-3';
+        const info = document.createElement('div');
+        info.className = 'flex-1';
+        const name = document.createElement('p');
+        name.className = 'font-semibold';
+        name.textContent = i.name;
+        const price = document.createElement('p');
+        price.className = 'text-sm text-ink-soft';
+        price.textContent = `${i.variant ? i.variant + ' · ' : ''}${i.priceCOP === null ? 'Precio por confirmar' : formatCOP(i.priceCOP)}`;
+        info.append(name, price);
+        const qty = document.createElement('div');
+        qty.className = 'flex items-center rounded-full border-2 border-line';
+        const mk = (label: string, text: string, delta: number) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'size-10 font-bold';
+          b.textContent = text;
+          b.setAttribute('aria-label', `${label} ${i.name}`);
+          b.addEventListener('click', () => setQty(i.sku, i.qty + delta));
+          return b;
+        };
+        const n = document.createElement('span');
+        n.className = 'min-w-6 text-center font-semibold';
+        n.textContent = String(i.qty);
+        n.setAttribute('aria-label', `Cantidad: ${i.qty}`);
+        qty.append(mk('Quitar uno de', '−', -1), n, mk('Agregar uno de', '+', 1));
+        li.append(info, qty);
+        return li;
+      }),
+    );
+
+    const municipality = zoneSel.value;
+    const check = checkOrder(items, zones, municipality);
+    const zone = zones.find((z) => z.municipalities.includes(municipality));
+    zoneInfo.textContent = zone
+      ? `Entregas: ${zone.deliveryDays.join(', ')}. Domicilio: ${zone.feeCOP === null ? 'por confirmar' : formatCOP(zone.feeCOP)}.`
+      : 'Para otros municipios confirmamos disponibilidad por WhatsApp.';
+    subtotalEl.textContent = formatCOP(check.subtotal) + (check.hasPendingPrices ? ' + por confirmar' : '');
+    // Phase 1: the minimum is informative; the team confirms by WhatsApp.
+    errorEl.textContent = check.missingForMinimum > 0 ? check.errors.find((e) => e.includes('mínimo')) ?? '' : '';
+    send.href = whatsappUrl(buildOrderMessage(items, municipality, formatCOP, check));
+  }
+
+  function open() {
+    lastFocus = document.activeElement as HTMLElement;
+    root.hidden = false;
+    document.body.style.overflow = 'hidden';
+    render();
+    root.querySelector<HTMLButtonElement>('button[data-cart-close]')?.focus();
+  }
+  function close() {
+    root.hidden = true;
+    document.body.style.overflow = '';
+    lastFocus?.focus();
+  }
+
+  document.querySelectorAll('[data-cart-open]').forEach((b) => b.addEventListener('click', open));
+  root.querySelectorAll('[data-cart-close]').forEach((b) => b.addEventListener('click', close));
+  root.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') close();
+  });
+  zoneSel.addEventListener('change', () => {
+    try {
+      localStorage.setItem(ZONE_KEY, zoneSel.value);
+    } catch {}
+    render();
+  });
+  send.addEventListener('click', () => {
+    const items = readCart();
+    track('begin_checkout', { channel: 'whatsapp', items: items.length, value: checkOrder(items, zones, zoneSel.value).subtotal, currency: 'COP' });
+  });
+
+  // Any [data-add-to-cart] button on the site adds to this cart.
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as Element).closest<HTMLElement>('[data-add-to-cart]');
+    if (!btn) return;
+    const d = btn.dataset;
+    const qtyInput = d.qtyFrom ? document.querySelector<HTMLInputElement>(d.qtyFrom) : null;
+    const qty = qtyInput ? Number(qtyInput.value) || 1 : 1;
+    const price = d.price ? Number(d.price) : null;
+    addItem({ sku: d.sku!, name: d.name!, variant: d.variant, priceCOP: price }, qty);
+    track('add_to_cart', { currency: 'COP', value: (price ?? 0) * qty, items: [{ item_id: d.sku, item_name: d.name, quantity: qty }] });
+    open();
+  });
+
+  document.addEventListener('qn:cart', render);
+  render();
+</script>

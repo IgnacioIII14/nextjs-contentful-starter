@@ -1,0 +1,11 @@
+---
+/** Provisional wordmark until the real logo arrives (see PENDIENTES.md). */
+interface Props {
+  dark?: boolean;
+}
+const { dark = false } = Astro.props;
+---
+<span class:list={['inline-flex flex-col leading-none', dark ? 'text-cream' : 'text-ink']}>
+  <span class="font-display text-2xl font-black tracking-tight" style="font-stretch:75%">QUINTANORTE</span>
+  <span class="text-[0.65rem] font-bold tracking-[0.3em] uppercase opacity-80">Cervecería · Girardota</span>
+</span>

@@ -1,0 +1,67 @@
+---
+/** Cookie banner. GA4 and Meta Pixel load only after explicit consent. */
+---
+<section id="cookie-banner" hidden data-hide-for-minors class="fixed inset-x-0 bottom-0 z-[60] border-t-2 border-ink bg-white shadow-2xl" aria-labelledby="cookie-title">
+  <div class="container-q py-4">
+    <h2 id="cookie-title" class="font-sans text-base font-bold">Usamos cookies</h2>
+    <p class="mt-1 text-sm text-ink-soft">
+      Con tu permiso medimos visitas (Google Analytics) y la efectividad de nuestros anuncios (Meta). Las cookies necesarias recuerdan tu edad y tu pedido.
+      <a href="/legal/datos">Más información</a>.
+    </p>
+    <form class="mt-3 hidden space-y-2" data-cookie-prefs>
+      <label class="flex items-center gap-3 text-sm"><input type="checkbox" checked disabled class="size-5" /> Necesarias (siempre activas)</label>
+      <label class="flex items-center gap-3 text-sm"><input type="checkbox" name="analytics" class="size-5" /> Analítica (Google Analytics)</label>
+      <label class="flex items-center gap-3 text-sm"><input type="checkbox" name="marketing" class="size-5" /> Publicidad (píxel de Meta)</label>
+    </form>
+    <div class="mt-3 flex flex-wrap gap-2">
+      <button type="button" class="btn-primary" data-cookie-accept>Aceptar todas</button>
+      <button type="button" class="btn-outline" data-cookie-reject>Solo necesarias</button>
+      <button type="button" class="btn underline" data-cookie-config>Configurar</button>
+      <button type="button" class="btn-outline hidden" data-cookie-save>Guardar preferencias</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { applyConsent, getConsent, saveConsent } from '../lib/analytics';
+
+  const banner = document.getElementById('cookie-banner')!;
+  const prefs = banner.querySelector<HTMLFormElement>('[data-cookie-prefs]')!;
+  const saveBtn = banner.querySelector<HTMLButtonElement>('[data-cookie-save]')!;
+  const show = () => {
+    const c = getConsent();
+    (prefs.elements.namedItem('analytics') as HTMLInputElement).checked = !!c?.analytics;
+    (prefs.elements.namedItem('marketing') as HTMLInputElement).checked = !!c?.marketing;
+    banner.hidden = false;
+  };
+  const hide = () => (banner.hidden = true);
+
+  const existing = getConsent();
+  applyConsent(existing);
+  const maybeShow = () => {
+    if (!getConsent()) show();
+  };
+  if (document.documentElement.classList.contains('age-ok')) maybeShow();
+  else document.addEventListener('qn:age-ok', maybeShow, { once: true });
+
+  banner.querySelector('[data-cookie-accept]')!.addEventListener('click', () => {
+    saveConsent({ analytics: true, marketing: true });
+    hide();
+  });
+  banner.querySelector('[data-cookie-reject]')!.addEventListener('click', () => {
+    saveConsent({ analytics: false, marketing: false });
+    hide();
+  });
+  banner.querySelector('[data-cookie-config]')!.addEventListener('click', () => {
+    prefs.classList.remove('hidden');
+    saveBtn.classList.remove('hidden');
+  });
+  saveBtn.addEventListener('click', () => {
+    saveConsent({
+      analytics: (prefs.elements.namedItem('analytics') as HTMLInputElement).checked,
+      marketing: (prefs.elements.namedItem('marketing') as HTMLInputElement).checked,
+    });
+    hide();
+  });
+  document.querySelectorAll('[data-cookie-settings]').forEach((b) => b.addEventListener('click', show));
+</script>

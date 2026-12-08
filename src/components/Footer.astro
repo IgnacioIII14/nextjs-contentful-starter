@@ -1,0 +1,54 @@
+---
+import { site } from '../config/site';
+import { legal } from '../config/legal';
+import Logo from './Logo.astro';
+import Txt from './Txt.astro';
+import NewsletterBand from './NewsletterBand.astro';
+---
+<NewsletterBand />
+<footer class="on-dark bg-ink text-cream">
+  <div class="container-q grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="space-y-3 text-sm">
+      <Logo dark />
+      <p class="text-cream/80">Cervecería artesanal de Girardota, Antioquia. Con registro INVIMA.</p>
+      <p><Txt value={site.address.street} /><br />{site.address.locality}, {site.address.region}</p>
+      <p>Horarios: <Txt value={site.openingHours} /></p>
+    </div>
+    <nav aria-label="Explora" class="text-sm">
+      <h2 class="mb-3 font-sans text-sm font-bold tracking-wide uppercase">Explora</h2>
+      <ul class="space-y-2">
+        <li><a href="/cervezas">Cervezas</a></li>
+        <li><a href="/eventos">Eventos</a></li>
+        <li><a href="/donde-encontrarnos">¿Dónde comprar?</a></li>
+        <li><a href="/domicilios">Domicilios</a></li>
+        <li><a href="/nosotros">Nosotros</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Comunidad y negocios" class="text-sm">
+      <h2 class="mb-3 font-sans text-sm font-bold tracking-wide uppercase">Comunidad y negocios</h2>
+      <ul class="space-y-2">
+        <li><a href="/club">Club Quintanorte</a></li>
+        <li><a href="/negocios">Para negocios</a></li>
+        <li><a href="/maquila">Tu cerveza de la casa</a></li>
+        <li><a href={site.social.instagram} rel="noopener" target="_blank">Instagram</a></li>
+        {site.social.tiktok && <li><a href={site.social.tiktok} rel="noopener" target="_blank">TikTok</a></li>}
+      </ul>
+    </nav>
+    <nav aria-label="Legal" class="text-sm">
+      <h2 class="mb-3 font-sans text-sm font-bold tracking-wide uppercase">Legal</h2>
+      <ul class="space-y-2">
+        <li><a href="/legal/datos">Tratamiento de datos personales</a></li>
+        <li><a href="/legal/terminos">Términos, envíos y devoluciones</a></li>
+        <li><button type="button" class="underline underline-offset-4" data-cookie-settings>Preferencias de cookies</button></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="border-t border-white/15">
+    <div class="container-q space-y-1 py-6 text-sm">
+      <p class="font-bold">{legal.minorsNotice}</p>
+      <p class="font-bold">{legal.healthNotice}</p>
+      {legal.drivingNotice && <p class="font-bold">{legal.drivingNotice}</p>}
+      <p class="pt-3 text-cream/70">© {new Date().getFullYear()} {site.name}. Todos los derechos reservados.</p>
+    </div>
+  </div>
+</footer>

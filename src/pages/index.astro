@@ -1,5 +1,7 @@
 ---
-import '../styles/global.css';
+import Base from '../layouts/Base.astro';
 ---
-<html lang="es-CO"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><title>Quintanorte</title></head>
-<body><main class="container-q py-16"><h1 class="text-5xl">Quintanorte Cervecería</h1></main></body></html>
+<Base title="Quintanorte Cervecería">
+  <section class="container-q py-16"><h1 class="text-5xl">La cerveza del norte, hecha en Girardota</h1>
+  <button class="btn-primary mt-6" data-add-to-cart data-sku="T1" data-name="Prueba" data-price="10000">Agregar</button></section>
+</Base>

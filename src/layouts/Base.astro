@@ -1,0 +1,63 @@
+---
+import '../styles/global.css';
+import Seo, { type SeoProps } from '../components/Seo.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import AgeGate from '../components/AgeGate.astro';
+import CookieConsent from '../components/CookieConsent.astro';
+import WhatsAppFab from '../components/WhatsAppFab.astro';
+import CartDrawer from '../components/CartDrawer.astro';
+import { legal } from '../config/legal';
+import { waMessages } from '../lib/whatsapp';
+
+interface Props extends SeoProps {
+  /** Prefilled WhatsApp message for the floating button on this page. */
+  waMessage?: string;
+}
+const { waMessage = waMessages.default, ...seo } = Astro.props;
+const maxAgeMs = legal.ageGateDays * 24 * 60 * 60 * 1000;
+---
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1f1d1a" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <!-- Age check runs before first paint to avoid flashing the gate for returning visitors. -->
+    <script is:inline define:vars={{ maxAgeMs }}>
+      try {
+        var t = Number(localStorage.getItem('qn_age_ok'));
+        if (t && Date.now() - t < maxAgeMs) document.documentElement.classList.add('age-ok');
+      } catch (e) {}
+    </script>
+    <style is:global>
+      html.age-ok #age-gate { display: none; }
+      html:not(.age-ok) #page { filter: blur(10px); }
+    </style>
+    <Seo {...seo} />
+  </head>
+  <body>
+    <a href="#contenido" class="sr-only z-[70] rounded bg-ink px-4 py-3 text-cream focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Saltar al contenido</a>
+    <div id="page">
+      <Header />
+      <main id="contenido">
+        <slot />
+      </main>
+      <Footer />
+      <WhatsAppFab message={waMessage} />
+      <CartDrawer />
+    </div>
+    <CookieConsent />
+    <AgeGate />
+    <script>
+      import { track } from '../lib/analytics';
+      // Track every WhatsApp link click (FAB, cart, CTAs).
+      document.addEventListener('click', (e) => {
+        const a = (e.target as Element).closest<HTMLAnchorElement>('a[href*="wa.me"]');
+        if (a) track('click_whatsapp', { source: a.dataset.waSource ?? location.pathname });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "Nombre del punto de venta",
+  "type": "bar",
+  "municipality": "Girardota",
+  "address": "Calle 00 # 00-00",
+  "mapUrl": "https://maps.google.com/?q=...",
+  "instagram": "https://www.instagram.com/usuario",
+  "hasTap": true
+}

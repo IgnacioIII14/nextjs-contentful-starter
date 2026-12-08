@@ -1,0 +1,44 @@
+---
+import { site } from '../config/site';
+
+export interface SeoProps {
+  title: string;
+  description?: string;
+  /** Absolute or root-relative image path for Open Graph. */
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article' | 'product';
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description = site.description,
+  image = '/og-default.png',
+  imageAlt = site.name,
+  type = 'website',
+  noindex = false,
+  jsonLd,
+} = Astro.props as SeoProps;
+
+const siteUrl = Astro.site ?? new URL('https://quintanorte.pages.dev');
+const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', siteUrl).href;
+const ogImage = new URL(image, siteUrl).href;
+const fullTitle = title === site.name ? site.name : `${title} | ${site.shortName}`;
+const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+<meta property="og:site_name" content={site.name} />
+<meta property="og:locale" content={site.locale} />
+<meta property="og:type" content={type} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:alt" content={imageAlt} />
+<meta name="twitter:card" content="summary_large_image" />
+{ld.map((obj) => <script is:inline type="application/ld+json" set:html={JSON.stringify(obj)} />)}
