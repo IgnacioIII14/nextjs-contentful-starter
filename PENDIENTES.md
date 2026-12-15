@@ -1,5 +1,30 @@
 # PENDIENTES
 
+_Última actualización: 15 de diciembre de 2026._
+
+## Estado del proyecto
+
+| Fase | Estado |
+|---|---|
+| Plan, wireframes y referentes | ✅ Aprobado |
+| Fase 1 — Sitio esencial | ✅ Construida, probada en local y subida a GitHub (rama `claude/quintanorte-cerveceria-site-as58s6`) |
+| Publicación en Cloudflare Pages | ⏳ Pendiente: requiere la cuenta de Cloudflare del cliente (ver DEPLOY.md) |
+| Fase 2 — Tienda y domicilios con Wompi | ⏳ Sin iniciar: espera aprobación |
+| Fase 3 — Extras | ⏸️ No se construye sin aprobación |
+
+Ningún dato del negocio ha llegado todavía: todos los puntos de abajo siguen abiertos.
+
+## Prioridad para publicar (bloquean la salida a producción)
+
+1. **Portafolio de cervezas** con % de alcohol (obligatorio por ley) y precios con impuestos.
+2. **Número de WhatsApp** comercial (sin él, los pedidos no llegan a nadie).
+3. **Textos legales** validados por el asesor (política de datos y términos).
+4. **Cuenta de Cloudflare** y primer despliegue; **cuenta de Resend** y correo del equipo.
+5. **Logo y foto principal** del inicio.
+6. **Costos y pedido mínimo por zona** de domicilio.
+
+Lo demás se puede completar después de publicar.
+
 Datos del negocio que faltan. En el sitio aparecen como marcadores amarillos `[[PENDIENTE: …]]`.
 Cuando llegue un dato, se reemplaza en el archivo indicado y se marca aquí.
 Para ver todos los marcadores: `grep -rn "PENDIENTE\|: null" src/`.
@@ -73,5 +98,9 @@ Para ver todos los marcadores: `grep -rn "PENDIENTE\|: null" src/`.
 - [ ] Wompi, llaves de *sandbox* (fase 2)
 
 ## Decisiones abiertas
+- [ ] ¿Iniciar la fase 2 (tienda con Wompi) o publicar primero la fase 1 con datos reales?
 - [ ] ¿Incluir playlist “Así suena Quintanorte”? (no se construyó en fase 1)
 - [ ] ¿Descuento por volumen en packs? ¿De cuánto?
+
+## Resuelto
+- [x] Acceso de Claude a GitHub reconectado y fase 1 subida (15/12/2026)
