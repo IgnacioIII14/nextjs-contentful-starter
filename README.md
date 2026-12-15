@@ -78,8 +78,21 @@ Los eventos se ordenan solos en "Próximos" y "Pasados".
 ### Puntos de venta — `src/content/points/*.json`
 
 Campos: `name`, `type` (`bar`, `restaurante`, `tienda`), `municipality`, `address`,
-`mapUrl` (opcional; si falta se arma un enlace de Google Maps), `instagram` (opcional), `hasTap`.
+`mapUrl` (opcional; si falta se arma un enlace de Google Maps), `instagram` (opcional), `hasTap`,
+`lat` y `lng` (opcionales, números).
 Girardota aparece siempre primero. Borra `pendiente-girardota.json` cuando agregues puntos reales.
+
+**Mapa:** un punto aparece en el mapa de /donde-encontrarnos cuando tiene coordenadas.
+Para obtenerlas: en Google Maps, clic derecho sobre el lugar exacto → clic en los números
+(se copian, por ejemplo `6.37912, -75.44731`) → `"lat": 6.37912, "lng": -75.44731`.
+Si no hay `lat`/`lng`, el sitio intenta leerlas del enlace largo de Google Maps
+(`.../@6.37,-75.44,17z` o `...!3d6.37!4d-75.44`); los enlaces cortos `maps.app.goo.gl` no las traen.
+"Cómo llegar" abre la ruta en Google Maps; el mapa usa OpenStreetMap (gratis, sin clave de API).
+
+## Material del negocio — `material/`
+
+Carpeta para recibir logos, fotos y datos (fichas de cerveza, `puntos.csv`, `zonas.csv`).
+No se publica: el material se revisa, las fotos se optimizan y se pasan a `src/`. Ver `material/README.md`.
 
 ### Zonas de domicilio — `src/content/zones/*.json`
 

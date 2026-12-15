@@ -14,6 +14,8 @@ _Última actualización: diciembre de 2026._
 | Fase 3 — Extras | ⏸️ No se construye sin aprobación |
 
 Ningún dato del negocio ha llegado todavía: todos los puntos de abajo siguen abiertos.
+**Dónde entregar el material:** carpeta `material/` del repositorio (instrucciones en `material/README.md`):
+una ficha por cerveza, `puntos-de-venta/puntos.csv`, `domicilios/zonas.csv`, logos en `marca/`.
 
 ## Prioridad para publicar (bloquean la salida a producción)
 
@@ -63,7 +65,8 @@ Para ver todos los marcadores: `grep -rn "PENDIENTE\|: null" src/`.
 - [ ] Eventos pasados con fotos
 
 ## Puntos de venta → `src/content/points/`
-- [ ] Lista de puntos: nombre, tipo, municipio, dirección, Instagram, si tiene grifo
+- [ ] Lista de puntos: nombre, tipo, municipio, dirección, Instagram, si tiene grifo → `material/puntos-de-venta/puntos.csv`
+- [ ] Coordenadas (latitud, longitud) de cada punto para ubicarlo en el mapa (clic derecho en Google Maps)
 - [ ] Borrar `pendiente-girardota.json`
 
 ## Domicilios → `src/content/zones/`

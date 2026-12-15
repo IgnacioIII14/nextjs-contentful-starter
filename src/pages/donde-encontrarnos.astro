@@ -3,15 +3,39 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Txt from '../components/Txt.astro';
+import PointsMap from '../components/PointsMap.astro';
 import { waMessages } from '../lib/whatsapp';
+import { isPending } from '../lib/format';
+import { directionsUrl, pointCoords, searchUrl, type MapPoint } from '../lib/geo';
 
 const points = await getCollection('points');
 const order = ['Girardota', 'Copacabana', 'Barbosa', 'Bello', 'Medellín'];
 const rank = (m: string) => (order.indexOf(m) === -1 ? 99 : order.indexOf(m));
 const municipalities = [...new Set(points.map((p) => p.data.municipality))].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 const typeLabel = { bar: 'Bar', restaurante: 'Restaurante', tienda: 'Tienda' } as const;
-const mapsUrl = (p: (typeof points)[number]['data']) =>
-  p.mapUrl ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.name}, ${p.address}, ${p.municipality}, Antioquia`)}`;
+type Point = (typeof points)[number];
+const placeUrl = (p: Point['data']) => p.mapUrl ?? searchUrl(`${p.name}, ${p.address}, ${p.municipality}, Antioquia`);
+// Directions go to exact coordinates when we have them; otherwise to the place/search link.
+const goUrl = (p: Point) => {
+  const c = pointCoords(p.data);
+  return c ? directionsUrl(c) : placeUrl(p.data);
+};
+// Placeholder points (still [[PENDIENTE]]) never get a pin on the map.
+const mapPoints: MapPoint[] = points.flatMap((p) => {
+  const c = pointCoords(p.data);
+  if (!c || isPending(p.data.name)) return [];
+  return [{
+    id: p.id,
+    ...c,
+    name: p.data.name,
+    typeLabel: typeLabel[p.data.type] + (p.data.hasTap ? ' · Grifo' : ''),
+    address: p.data.address,
+    municipality: p.data.municipality,
+    directionsUrl: directionsUrl(c),
+    placeUrl: placeUrl(p.data),
+  }];
+});
+const onMap = new Set(mapPoints.map((p) => p.id));
 ---
 <Base
   title="Dónde comprar cerveza Quintanorte"
@@ -39,20 +63,25 @@ const mapsUrl = (p: (typeof points)[number]['data']) =>
     </div>
     <p class="sr-only" aria-live="polite" data-points-status></p>
 
+    <div class="mt-6">
+      <PointsMap points={mapPoints} />
+    </div>
+
     <div class="mt-8 space-y-8">
       {municipalities.map((m) => (
         <section data-muni-group={m} aria-labelledby={`m-${m}`}>
           <h2 id={`m-${m}`} class="text-2xl">{m}</h2>
           <ul class="mt-3 grid gap-3 md:grid-cols-2">
             {points.filter((p) => p.data.municipality === m).map((p) => (
-              <li class="rounded-card border border-line bg-white p-4" data-point data-muni={m} data-type={p.data.type} data-tap={p.data.hasTap ? 'true' : 'false'}>
+              <li class="rounded-card border border-line bg-white p-4" data-point={p.id} data-muni={m} data-type={p.data.type} data-tap={p.data.hasTap ? 'true' : 'false'}>
                 <div class="flex items-start justify-between gap-3">
                   <h3 class="font-sans text-lg font-bold"><Txt value={p.data.name} /></h3>
                   <span class="shrink-0 rounded-full bg-sand px-2.5 py-0.5 text-xs font-bold">{typeLabel[p.data.type]}{p.data.hasTap && ' · Grifo'}</span>
                 </div>
                 <p class="mt-1 text-sm text-ink-soft"><Txt value={p.data.address} /></p>
-                <div class="mt-2 flex gap-4">
-                  <a href={mapsUrl(p.data)} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center font-semibold">Cómo llegar</a>
+                <div class="mt-2 flex flex-wrap gap-x-4">
+                  <a href={goUrl(p)} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center font-semibold">Cómo llegar</a>
+                  {onMap.has(p.id) && <button type="button" class="inline-flex min-h-11 items-center font-semibold underline" data-map-focus={p.id}>Ver en el mapa</button>}
                   {p.data.instagram && <a href={p.data.instagram} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center font-semibold">Instagram</a>}
                 </div>
               </li>
@@ -61,17 +90,6 @@ const mapsUrl = (p: (typeof points)[number]['data']) =>
         </section>
       ))}
     </div>
-  </section>
-
-  <section class="container-q pb-10" aria-labelledby="map-title">
-    <h2 id="map-title" class="text-2xl">Mapa del norte del Valle de Aburrá</h2>
-    <iframe
-      title="Mapa de Girardota y el norte del Valle de Aburrá (OpenStreetMap)"
-      src="https://www.openstreetmap.org/export/embed.html?bbox=-75.60%2C6.25%2C-75.30%2C6.50&layer=mapnik&marker=6.379%2C-75.445"
-      loading="lazy"
-      class="mt-4 aspect-[4/3] w-full rounded-card border border-line sm:aspect-[16/7]"
-    ></iframe>
-    <p class="mt-2 text-sm text-ink-soft">Mapa © colaboradores de OpenStreetMap. Usa “Cómo llegar” en cada punto para abrir Google Maps.</p>
   </section>
 
   <section class="bg-sand">
@@ -89,17 +107,25 @@ const mapsUrl = (p: (typeof points)[number]['data']) =>
   let type = 'todos';
   function apply() {
     let shown = 0;
+    const ids: string[] = [];
     document.querySelectorAll<HTMLElement>('[data-point]').forEach((el) => {
       const okM = !muni.value || el.dataset.muni === muni.value;
       const okT = type === 'todos' || (type === 'grifo' ? el.dataset.tap === 'true' : el.dataset.type === type);
       el.hidden = !(okM && okT);
-      if (!el.hidden) shown++;
+      if (!el.hidden) {
+        shown++;
+        ids.push(el.dataset.point!);
+      }
     });
     document.querySelectorAll<HTMLElement>('[data-muni-group]').forEach((g) => {
       g.hidden = !g.querySelector('[data-point]:not([hidden])');
     });
     status.textContent = `${shown} puntos de venta`;
+    window.dispatchEvent(new CustomEvent('qn:points-filter', { detail: ids }));
   }
+  document.querySelectorAll<HTMLButtonElement>('[data-map-focus]').forEach((b) =>
+    b.addEventListener('click', () => window.dispatchEvent(new CustomEvent('qn:points-focus', { detail: b.dataset.mapFocus }))),
+  );
   muni.addEventListener('change', apply);
   typeBtns.forEach((b) =>
     b.addEventListener('click', () => {

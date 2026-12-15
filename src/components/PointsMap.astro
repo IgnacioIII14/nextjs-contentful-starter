@@ -1,0 +1,165 @@
+---
+// Interactive map of points of sale. Leaflet + OpenStreetMap tiles, loaded only when the
+// map scrolls into view. Each marker links out to Google Maps (directions + place).
+import { GIRARDOTA, type MapPoint } from '../lib/geo';
+
+interface Props {
+  points: MapPoint[];
+}
+
+const { points } = Astro.props;
+---
+<div class="relative">
+  <div
+    data-points-map
+    data-center={JSON.stringify(GIRARDOTA)}
+    role="region"
+    aria-label="Mapa de puntos de venta. La lista de puntos tiene la misma información."
+    class="relative z-0 aspect-square w-full overflow-hidden rounded-card border border-line bg-sand sm:aspect-[16/8]"
+  >
+    <p class="grid h-full place-items-center p-4 text-center text-sm text-ink-soft" data-map-loading>Cargando mapa…</p>
+  </div>
+  {points.length === 0 && (
+    <p class="pointer-events-none absolute inset-x-3 bottom-3 z-[500] rounded-card bg-white/95 p-3 text-center text-sm shadow">
+      Muy pronto verás aquí cada punto de venta. Mientras tanto, usa “Cómo llegar” en la lista.
+    </p>
+  )}
+</div>
+<script type="application/json" data-points-json set:html={JSON.stringify(points)} />
+<p class="mt-2 text-sm text-ink-soft">
+  Toca un punto para ver “Cómo llegar” en Google Maps. Mapa © colaboradores de OpenStreetMap.
+</p>
+
+<script>
+  import type { MapPoint } from '../lib/geo';
+
+  const el = document.querySelector<HTMLElement>('[data-points-map]');
+  if (el) {
+    const points: MapPoint[] = JSON.parse(document.querySelector('[data-points-json]')?.textContent ?? '[]');
+    const center = JSON.parse(el.dataset.center!);
+
+    const init = async () => {
+      const [{ default: L }] = await Promise.all([import('leaflet'), import('leaflet/dist/leaflet.css')]);
+      el.querySelector('[data-map-loading]')?.remove();
+
+      const map = L.map(el, { scrollWheelZoom: false, zoomControl: true }).setView([center.lat, center.lng], 13);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+      }).addTo(map);
+      // Enable wheel zoom only after the user interacts with the map (avoids scroll traps).
+      map.once('focus click', () => map.scrollWheelZoom.enable());
+
+      const icon = L.divIcon({
+        className: 'qn-pin',
+        html: '<span aria-hidden="true"></span>',
+        iconSize: [28, 36],
+        iconAnchor: [14, 34],
+        popupAnchor: [0, -30],
+      });
+
+      const popup = (p: MapPoint) => {
+        // Built with DOM APIs so no content is ever parsed as HTML.
+        const box = document.createElement('div');
+        box.className = 'qn-popup';
+        const h = document.createElement('strong');
+        h.textContent = p.name;
+        const meta = document.createElement('span');
+        meta.textContent = `${p.typeLabel} · ${p.municipality}`;
+        const addr = document.createElement('span');
+        addr.textContent = p.address;
+        const links = document.createElement('span');
+        links.className = 'qn-popup-links';
+        for (const [label, href] of [
+          ['Cómo llegar', p.directionsUrl],
+          ['Ver en Google Maps', p.placeUrl],
+        ]) {
+          const a = document.createElement('a');
+          a.href = href;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = label;
+          links.append(a);
+        }
+        box.append(h, meta, addr, links);
+        return box;
+      };
+
+      const markers = new Map<string, L.Marker>();
+      for (const p of points) {
+        const m = L.marker([p.lat, p.lng], { icon, title: p.name, alt: p.name }).bindPopup(popup(p), {
+          autoPanPadding: [16, 16],
+        });
+        m.addTo(map);
+        markers.set(p.id, m);
+      }
+
+      const fit = (ids: string[]) => {
+        const visible = ids.map((id) => markers.get(id)).filter((m): m is L.Marker => !!m);
+        if (visible.length === 1) map.setView(visible[0].getLatLng(), 16);
+        else if (visible.length > 1) map.fitBounds(L.featureGroup(visible).getBounds(), { padding: [40, 40], maxZoom: 16 });
+      };
+      fit([...markers.keys()]);
+
+      // Keep markers in sync with the list filters.
+      window.addEventListener('qn:points-filter', (e) => {
+        const ids: string[] = (e as CustomEvent<string[]>).detail;
+        markers.forEach((m, id) => (ids.includes(id) ? m.addTo(map) : m.remove()));
+        fit(ids);
+      });
+      // "Ver en el mapa" buttons in the list.
+      window.addEventListener('qn:points-focus', (e) => {
+        const m = markers.get((e as CustomEvent<string>).detail);
+        if (!m) return;
+        el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+        map.setView(m.getLatLng(), 16, { animate: false });
+        m.openPopup(); // autoPan keeps the popup inside the map
+      });
+      el.dataset.ready = 'true';
+      window.dispatchEvent(new Event('qn:map-ready'));
+    };
+
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      io.disconnect();
+      init();
+    };
+    const io = new IntersectionObserver((entries) => entries.some((x) => x.isIntersecting) && start(), { rootMargin: '300px' });
+    io.observe(el);
+    // A "Ver en el mapa" click before the map has loaded: load it, then replay the focus.
+    const early = (e: Event) => {
+      if (el.dataset.ready) return;
+      const id = (e as CustomEvent<string>).detail;
+      window.addEventListener('qn:map-ready', () => window.dispatchEvent(new CustomEvent('qn:points-focus', { detail: id })), { once: true });
+      start();
+    };
+    window.addEventListener('qn:points-focus', early);
+    window.addEventListener('qn:map-ready', () => window.removeEventListener('qn:points-focus', early), { once: true });
+  }
+</script>
+
+<style is:global>
+  .qn-pin span {
+    display: block;
+    width: 28px;
+    height: 28px;
+    background: var(--color-copper);
+    border: 3px solid #fff;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+  }
+  .qn-popup {
+    display: grid;
+    gap: 0.25rem;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    color: var(--color-ink);
+  }
+  .qn-popup strong { font-size: 1rem; }
+  .qn-popup-links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.25rem; }
+  .qn-popup-links a { font-weight: 700; color: var(--color-copper-dark); min-height: 44px; display: inline-flex; align-items: center; }
+  .leaflet-container { font-family: var(--font-sans); }
+</style>
