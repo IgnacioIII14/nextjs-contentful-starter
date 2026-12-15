@@ -22,7 +22,7 @@ const {
   jsonLd,
 } = Astro.props as SeoProps;
 
-const siteUrl = Astro.site ?? new URL('https://quintanorte.pages.dev');
+const siteUrl = Astro.site ?? new URL('https://quintanortecerveceria.com');
 const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', siteUrl).href;
 const ogImage = new URL(image, siteUrl).href;
 const fullTitle = title === site.name ? site.name : `${title} | ${site.shortName}`;

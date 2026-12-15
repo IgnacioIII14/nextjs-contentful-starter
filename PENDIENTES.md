@@ -1,6 +1,6 @@
 # PENDIENTES
 
-_Última actualización: 15 de diciembre de 2026._
+_Última actualización: diciembre de 2026._
 
 ## Estado del proyecto
 
@@ -8,7 +8,8 @@ _Última actualización: 15 de diciembre de 2026._
 |---|---|
 | Plan, wireframes y referentes | ✅ Aprobado |
 | Fase 1 — Sitio esencial | ✅ Construida, probada en local y subida a GitHub (rama `claude/quintanorte-cerveceria-site-as58s6`) |
-| Publicación en Cloudflare Pages | ⏳ Pendiente: requiere la cuenta de Cloudflare del cliente (ver DEPLOY.md) |
+| Dominio `quintanortecerveceria.com` | ✅ Comprado en Cloudflare Registrar |
+| Publicación en Cloudflare Pages | ⏳ En curso: ver pasos en DEPLOY.md |
 | Fase 2 — Tienda y domicilios con Wompi | ⏳ Sin iniciar: espera aprobación |
 | Fase 3 — Extras | ⏸️ No se construye sin aprobación |
 
@@ -19,7 +20,7 @@ Ningún dato del negocio ha llegado todavía: todos los puntos de abajo siguen a
 1. **Portafolio de cervezas** con % de alcohol (obligatorio por ley) y precios con impuestos.
 2. **Número de WhatsApp** comercial (sin él, los pedidos no llegan a nadie).
 3. **Textos legales** validados por el asesor (política de datos y términos).
-4. **Cuenta de Cloudflare** y primer despliegue; **cuenta de Resend** y correo del equipo.
+4. **Primer despliegue en Cloudflare Pages** y base D1; **cuenta de Resend** y correo del equipo.
 5. **Logo y foto principal** del inicio.
 6. **Costos y pedido mínimo por zona** de domicilio.
 
@@ -91,7 +92,8 @@ Para ver todos los marcadores: `grep -rn "PENDIENTE\|: null" src/`.
 - [ ] Condiciones de alquiler de barril y chopera
 
 ## Cuentas y llaves (gratuitas; las crea el cliente)
-- [ ] Cloudflare (Pages, D1, Turnstile)
+- [x] Cuenta de Cloudflare y dominio
+- [ ] Cloudflare Pages, D1 y Turnstile configurados
 - [ ] Resend (correo)
 - [ ] Google Analytics 4 → `PUBLIC_GA4_ID`
 - [ ] Píxel de Meta → `PUBLIC_META_PIXEL_ID`
@@ -104,3 +106,4 @@ Para ver todos los marcadores: `grep -rn "PENDIENTE\|: null" src/`.
 
 ## Resuelto
 - [x] Acceso de Claude a GitHub reconectado y fase 1 subida (15/12/2026)
+- [x] Dominio `quintanortecerveceria.com` comprado en Cloudflare; ya es el `SITE_URL` por defecto

@@ -15,8 +15,8 @@ No hay que comprar nada para publicar el sitio en la URL gratuita `*.pages.dev`.
    | Build command | `npm run build` |
    | Build output directory | `dist` |
    | Variable de entorno `NODE_VERSION` | `22` |
-4. Nombre del proyecto: `quintanorte` → el sitio queda en `https://quintanorte.pages.dev`
-   (si el nombre está tomado, Cloudflare propone otro: actualiza `SITE_URL`, ver punto 3).
+4. Nombre del proyecto: `quintanorte` → URL técnica `https://quintanorte.pages.dev`
+   (si el nombre está tomado, Cloudflare propone otro; no afecta al dominio propio).
 5. Despliegue automático: cada *push* a `main` publica producción. Cada rama o *pull request*
    genera una URL de vista previa (`https://<rama>.quintanorte.pages.dev`).
 
@@ -26,7 +26,14 @@ sitio aparte. Si quieres bloquear el acceso a las vistas previas, actívalo en
 
 ## 2. Base de datos D1
 
-Requiere [Wrangler](https://developers.cloudflare.com/workers/wrangler/) (ya viene en el proyecto).
+**Opción A, desde el panel (sin instalar nada):**
+
+1. **Storage & Databases → D1 → Create database** → nombre `quintanorte-db`.
+2. Copia el **Database ID** y pásalo al desarrollador (o pégalo en `wrangler.toml` en lugar de los ceros) y haz *push*.
+3. En la base, pestaña **Console**: pega todo el contenido de `migrations/0001_init.sql` y ejecútalo.
+   En la pestaña **Tables** deben aparecer `club_members`, `b2b_leads`, `maquila_leads` y `orders`.
+
+**Opción B, desde la terminal** con [Wrangler](https://developers.cloudflare.com/workers/wrangler/) (ya viene en el proyecto):
 
 ```bash
 npx wrangler login                 # abre el navegador para autorizar
@@ -53,7 +60,7 @@ La lista completa está en [`.env.example`](.env.example).
 
 | Variable | Valor |
 |---|---|
-| `SITE_URL` | `https://quintanorte.pages.dev` (luego el dominio propio) |
+| `SITE_URL` | `https://quintanortecerveceria.com` (es el valor por defecto; solo hace falta para usar otro dominio) |
 | `PUBLIC_WHATSAPP_NUMBER` | Número comercial, p. ej. `573001234567` |
 | `PUBLIC_GA4_ID` | `G-XXXXXXXXXX` |
 | `PUBLIC_META_PIXEL_ID` | ID del píxel |
@@ -63,7 +70,7 @@ La lista completa está en [`.env.example`](.env.example).
 
 | Variable | De dónde sale |
 |---|---|
-| `TURNSTILE_SECRET_KEY` | Panel de Cloudflare → Turnstile → Add widget (dominio `quintanorte.pages.dev`) |
+| `TURNSTILE_SECRET_KEY` | Panel de Cloudflare → Turnstile → Add widget (dominios `quintanortecerveceria.com` y `quintanorte.pages.dev`) |
 | `RESEND_API_KEY` | <https://resend.com> → API Keys (plan gratuito: 3.000 correos/mes) |
 | `EMAIL_FROM` | Remitente verificado en Resend, p. ej. `Quintanorte <notificaciones@tudominio.com>` |
 | `EMAIL_TEAM` | Correos del equipo separados por coma |
@@ -76,8 +83,8 @@ La lista completa está en [`.env.example`](.env.example).
 
 Notas:
 - Sin `RESEND_API_KEY` los formularios funcionan y guardan en D1, pero no envían correo.
-- Mientras no tengan dominio, Resend solo permite enviar desde `onboarding@resend.dev`
-  a la cuenta dueña. Con el dominio propio se verifica el remitente (registros DNS que da Resend).
+- Para enviar desde `@quintanortecerveceria.com`, verifica el dominio en Resend
+  (**Domains → Add domain**) y agrega en Cloudflare DNS los registros que Resend indique.
 - Cambiar una variable pública requiere un nuevo despliegue (**Deployments → Retry deployment**).
 
 ### Eventos que ya pasaron
@@ -87,34 +94,32 @@ HTML en el siguiente despliegue. Para reconstruir a diario, crea un *Deploy hook
 **Settings → Builds → Deploy hooks** y llámalo con una tarea programada (por ejemplo, un
 GitHub Action con `schedule`). Opcional.
 
-## 4. Conectar el dominio `quintanortecerveceria.com` (cuando esté recuperado)
+## 4. Conectar el dominio `quintanortecerveceria.com`
 
-1. **Agregar el sitio a Cloudflare**: en el panel, **Add a domain** → `quintanortecerveceria.com`
-   → plan Free. Cloudflare copia los registros DNS actuales: revísalos (correo, verificaciones).
-2. **Cambiar los nameservers**: en el registrador donde está el dominio, reemplaza los
-   nameservers por los dos que indica Cloudflare (p. ej. `xxx.ns.cloudflare.com`).
-   La propagación tarda de minutos a 24 horas; Cloudflare avisa por correo cuando está activo.
-3. **Dominio personalizado en Pages**: **Workers & Pages → quintanorte → Custom domains →
-   Set up a custom domain** → `quintanortecerveceria.com`. Repite con `www.quintanortecerveceria.com`.
-4. **Redirigir www al dominio sin www**: **Rules → Redirect Rules → Create rule** →
+El dominio se compró en Cloudflare Registrar, así que su DNS ya está en Cloudflare:
+no hay que cambiar *nameservers*.
+
+1. **Dominio personalizado en Pages**: **Workers & Pages → quintanorte → Custom domains →
+   Set up a custom domain** → `quintanortecerveceria.com`. Cloudflare crea el registro DNS solo.
+   Repite con `www.quintanortecerveceria.com`.
+2. **Redirigir www al dominio sin www**: en el dominio, **Rules → Redirect Rules → Create rule** →
    plantilla "Redirect from WWW to root" (301, conservar ruta y parámetros).
-5. **HTTPS**: **SSL/TLS → Overview** en modo *Full (strict)* y **Edge Certificates →
-   Always Use HTTPS** activado. Espera a que el certificado esté *Active*.
-6. **Actualizar `SITE_URL`** a `https://quintanortecerveceria.com` en las variables de Pages y
-   volver a desplegar: canonical, Open Graph, sitemap y robots.txt se actualizan solos.
-7. Agregar el dominio al widget de Turnstile y verificar el dominio en Resend.
-8. Registrar el sitio en Google Search Console y enviar `https://quintanortecerveceria.com/sitemap-index.xml`.
+3. **HTTPS**: **SSL/TLS → Overview** en modo *Full (strict)* y **Edge Certificates →
+   Always Use HTTPS** activado. Espera a que el certificado esté *Active* (minutos).
+4. `SITE_URL` ya es `https://quintanortecerveceria.com` por defecto: canonical, Open Graph,
+   sitemap y robots.txt apuntan al dominio sin configurar nada.
+5. Agregar el dominio al widget de Turnstile y verificarlo en Resend.
+6. **Correo**: **Email → Email Routing** para recibir en `hola@quintanortecerveceria.com`
+   (u otra dirección) y reenviarlo gratis a un Gmail del equipo.
+7. Registrar el sitio en Google Search Console (propiedad de dominio, verificación por DNS en
+   Cloudflare) y enviar `https://quintanortecerveceria.com/sitemap-index.xml`.
+8. Activar la **renovación automática** del dominio en **Domain Registration → Manage domains**.
 
-## 5. Plan B: si el dominio no se recupera
+## 5. Otro dominio
 
-No hay que cambiar código. Opciones:
-
-- Seguir en `https://quintanorte.pages.dev` (gratis, con HTTPS).
-- Usar otro dominio (por ejemplo `quintanorte.com.co` o `cervezaquintanorte.com`): repetir los
-  pasos 4.1 a 4.8 con ese dominio y poner su URL en `SITE_URL`.
-
-Si el dominio original se recupera más tarde, se agrega como segundo dominio y se redirige
-con una *Redirect Rule* al dominio que quede como principal.
+No hay que cambiar código: se repiten los pasos 4.1 a 4.7 con ese dominio y se pone su URL
+en la variable `SITE_URL`. Para un dominio adicional que solo redirija, basta una
+*Redirect Rule* hacia `quintanortecerveceria.com`.
 
 ## Checklist de salida a producción
 

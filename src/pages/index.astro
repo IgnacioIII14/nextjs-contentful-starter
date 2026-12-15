@@ -18,7 +18,7 @@ const { upcoming } = await getEvents();
 const nextEvent = upcoming[0];
 const zones = await getZones();
 const points = await getCollection('points');
-const siteUrl = Astro.site ?? new URL('https://quintanorte.pages.dev');
+const siteUrl = Astro.site ?? new URL('https://quintanortecerveceria.com');
 const hashtagPending = isPending(site.hashtag);
 ---
 <Base
