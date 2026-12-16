@@ -2,15 +2,18 @@
 import { site } from '../config/site';
 import { legal } from '../config/legal';
 import Logo from './Logo.astro';
+import Brand from './Brand.astro';
 import Txt from './Txt.astro';
 import NewsletterBand from './NewsletterBand.astro';
 import { features } from '../config/features';
 ---
 {!Astro.url.pathname.startsWith('/club') && <NewsletterBand />}
-<footer class="on-dark bg-night text-cream">
+<footer class="on-dark relative isolate overflow-hidden bg-night text-cream">
+  <Brand art="rooster-solid" class="absolute right-[4%] bottom-24 -z-10 hidden h-56 w-auto text-cream/[0.04] lg:block [&>svg]:w-auto" />
   <div class="container-q grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
     <div class="space-y-3 text-sm">
-      <Logo dark />
+      <div class="flex items-end gap-3"><Brand art="rooster" class="h-14 w-16 shrink-0" /><Logo dark /></div>
+      <p class="font-display text-xl font-extrabold text-brand uppercase" style="font-stretch:62%">{site.tagline}</p>
       <p class="text-cream/80">Cervecería artesanal de Girardota, Antioquia. Con registro INVIMA.</p>
       <p><Txt value={site.address.street} /><br />{site.address.locality}, {site.address.region}</p>
       <p>Horarios: <Txt value={site.openingHours} /></p>

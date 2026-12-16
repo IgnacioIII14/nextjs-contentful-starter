@@ -11,6 +11,7 @@ import Photo from '../components/Photo.astro';
 import Txt from '../components/Txt.astro';
 import Torn from '../components/Torn.astro';
 import BeerCap from '../components/BeerCap.astro';
+import Brand from '../components/Brand.astro';
 import { site } from '../config/site';
 import { getEvents } from '../lib/events';
 import { brewerySchema } from '../lib/schema';
@@ -37,8 +38,9 @@ const servedIn = ['Girardota', 'Copacabana', 'Barbosa', 'Bello', 'Medellín'];
     <Photo alt="Cerveza Quintanorte servida en un evento en Girardota" label="foto principal: producto o brindis en evento" class="absolute inset-0 -z-10 h-full w-full opacity-60" priority labelPos="top" />
     <div class="absolute inset-0 -z-10 bg-gradient-to-t from-ink/90 via-ink/40 to-ink/10"></div>
     <div class="container-q flex min-h-[72vh] flex-col items-center justify-end gap-5 pb-16 text-center sm:min-h-[82vh]">
+      <Brand art="rooster" class="h-28 w-auto sm:h-40 [&>svg]:w-auto" />
+      <h1 class="-mt-2 max-w-4xl text-6xl sm:text-8xl lg:text-9xl">La pola es nuestro norte</h1>
       <p class="eyebrow text-brand">Cervecería artesanal · Girardota, Antioquia</p>
-      <h1 class="max-w-4xl text-6xl sm:text-8xl lg:text-9xl">La cerveza del norte</h1>
       <p class="max-w-xl text-lg text-cream/90">Hecha en Girardota para el norte del Valle de Aburrá: en la fiesta, en el bar del parque y en la mesa de la casa.</p>
       <div class="flex flex-wrap justify-center gap-3">
         <a href="/cervezas" class="btn-primary">Conoce las cervezas</a>
@@ -65,9 +67,13 @@ const servedIn = ['Girardota', 'Copacabana', 'Barbosa', 'Bello', 'Medellín'];
       </div>
     </div>
     {realBeers.length > 0 && (
-      <ul class="container-q mt-14 flex flex-wrap justify-center gap-4 sm:gap-6" aria-label="Nuestras cervezas">
-        {realBeers.map((b, i) => <li><BeerCap name={b.data.name} href={`/cervezas/${b.data.slug}`} tone={capTones[i % capTones.length]} /></li>)}
-      </ul>
+      <div class="container-q mt-14 flex items-end justify-center gap-6 sm:gap-10">
+        <Brand art="bottle" class="h-32 w-auto -rotate-12 text-brand sm:h-44 [&>svg]:w-auto" />
+        <ul class="flex flex-wrap justify-center gap-4 self-center sm:gap-6" aria-label="Nuestras cervezas">
+          {realBeers.map((b, i) => <li><BeerCap name={b.data.name} href={`/cervezas/${b.data.slug}`} tone={capTones[i % capTones.length]} /></li>)}
+        </ul>
+        <Brand art="bottle" class="h-32 w-auto rotate-12 text-wine sm:h-44 [&>svg]:w-auto" />
+      </div>
     )}
   </section>
 
@@ -90,6 +96,7 @@ const servedIn = ['Girardota', 'Copacabana', 'Barbosa', 'Bello', 'Medellín'];
   <!-- Mission / vision / values: dark band -->
   <section class="on-dark relative bg-slate py-16 text-cream sm:py-24" aria-label="Misión, visión y valores">
     <Torn color="text-slate" />
+    <Brand art="rooster-solid" class="absolute right-[8%] bottom-[calc(100%+0.75rem)] h-24 w-auto text-slate sm:bottom-[calc(100%+1.25rem)] sm:h-36 [&>svg]:w-auto" />
     <div class="container-q grid gap-12 md:grid-cols-2">
       <div class="space-y-12">
         <div>
@@ -120,9 +127,10 @@ const servedIn = ['Girardota', 'Copacabana', 'Barbosa', 'Bello', 'Medellín'];
   <!-- Brewery: photo + yellow block -->
   <section class="grid md:grid-cols-2" aria-labelledby="brewery-title">
     <Photo alt="Tanques de la planta de Quintanorte en Girardota" label="foto de la planta y los tanques" class="aspect-[4/3] h-full w-full md:aspect-auto md:min-h-[28rem]" sizes="(min-width: 768px) 50vw, 100vw" />
-    <div class="on-brand flex flex-col justify-center bg-brand px-6 py-14 text-ink sm:px-12">
+    <div class="on-brand relative isolate flex flex-col justify-center overflow-hidden bg-brand px-6 py-14 text-ink sm:px-12">
+      <Brand art="rooster-solid" class="absolute -right-10 -bottom-4 -z-10 h-72 w-auto text-ink/10 sm:h-96 [&>svg]:w-auto" />
       <h2 id="brewery-title" class="text-6xl sm:text-7xl">La cervecería</h2>
-      <p class="mt-4 max-w-md font-semibold">Hacemos cada lote en Girardota y lo llevamos a todo el norte del Valle de Aburrá.</p>
+      <p class="mt-4 max-w-md font-semibold">Hacemos cada lote en Girardota, entre montañas, fincas y gallos al amanecer, y lo llevamos a todo el norte del Valle de Aburrá.</p>
       <ul class="mt-6 flex flex-wrap gap-2" aria-label="Dónde estamos">
         {servedIn.map((m, i) => (
           <li class:list={['inline-flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-sm font-bold tracking-[0.1em] uppercase', i === 0 ? 'bg-ink text-brand' : 'border-2 border-ink']}>

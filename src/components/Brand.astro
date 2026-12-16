@@ -1,0 +1,27 @@
+---
+/**
+ * Brand illustrations: the rooster (rural Girardota) and the bottle silhouette.
+ * PROVISIONAL vectors traced from a small screenshot (see PENDIENTES.md):
+ * replace the files in src/assets/brand/ with the original SVGs, same names.
+ */
+import gallo from '../assets/brand/gallo.svg?raw';
+import galloSilueta from '../assets/brand/gallo-silueta.svg?raw';
+import botella from '../assets/brand/botella.svg?raw';
+
+interface Props {
+  /** rooster = full-color rooster; rooster-solid / bottle take the text color. */
+  art: 'rooster' | 'rooster-solid' | 'bottle';
+  class?: string;
+  /** Accessible name; omit for decorative use. */
+  label?: string;
+}
+const { art, class: cls = '', label } = Astro.props;
+const svg = { rooster: gallo, 'rooster-solid': galloSilueta, bottle: botella }[art];
+---
+<span
+  class:list={['block [&>svg]:block [&>svg]:h-full [&>svg]:w-full', cls]}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  set:html={svg}
+/>

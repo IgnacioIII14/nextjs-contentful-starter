@@ -38,6 +38,10 @@ Para ver todos los marcadores: `grep -rn "PENDIENTE\|: null" src/`.
 - [ ] Colores de marca → `src/styles/global.css` (bloque `@theme`). Los logos usan #9D574E, #B2734C, #DAA43A, #756767 y #F1EDDF: ¿son la paleta oficial?
 - [ ] Tipografía Railroad Gothic: llegaron los archivos .otf, falta **confirmar la licencia de uso web** antes de usarla en el sitio (hoy los títulos usan Archivo, gratuita)
 - [x] Amarillo de marca #DAA43A como color principal (botones, bandas y acentos)
+- [ ] **Gallo y botella en vector original (SVG o AI)** → `material/marca/`. Hoy se usan versiones provisionales
+      vectorizadas desde una captura pequeña (`src/assets/brand/gallo.svg`, `gallo-silueta.svg`, `botella.svg`);
+      al llegar los originales se reemplazan con el mismo nombre. Incluir el gallo completo, con patas.
+- [ ] Confirmar el uso de "La pola es nuestro norte" como frase principal del sitio
 - [ ] Hashtag de marca → `src/config/site.ts` (`hashtag`)
 - [ ] Misión, visión y valores → `src/config/site.ts` (`mission`, `vision`, `values`)
 - [ ] Fotografías → `src/assets/` (sin menores ni consumo excesivo):

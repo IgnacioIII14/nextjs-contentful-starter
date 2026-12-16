@@ -1,10 +1,12 @@
 ---
 import { legal } from '../config/legal';
 import Logo from './Logo.astro';
+import Brand from './Brand.astro';
 ---
 <div id="age-gate" class="fixed inset-0 z-[100] flex items-center justify-center bg-ink/70 p-5" role="dialog" aria-modal="true" aria-labelledby="age-title" aria-describedby="age-desc">
-  <div class="w-full max-w-md rounded-2xl bg-cream p-7 text-center shadow-2xl" data-age-box>
-    <div class="flex justify-center"><Logo /></div>
+  <div class="w-full max-w-md border-t-8 border-brand bg-cream p-7 text-center shadow-2xl" data-age-box>
+    <Brand art="rooster" class="mx-auto h-24 w-auto [&>svg]:w-auto" />
+    <div class="mt-2 flex justify-center"><Logo /></div>
     <h2 id="age-title" class="mt-6 text-3xl">¿Eres mayor de {legal.legalAge} años?</h2>
     <p id="age-desc" class="mt-2 text-ink-soft">Para entrar a Quintanorte debes ser mayor de edad.</p>
     <div class="mt-6 grid grid-cols-2 gap-3">
@@ -14,7 +16,7 @@ import Logo from './Logo.astro';
     <p class="mt-5 text-xs text-ink-soft">{legal.minorsNotice} {legal.healthNotice}</p>
     <p class="mt-2 text-xs text-ink-soft">Recordamos tu respuesta en este navegador por {legal.ageGateDays} días.</p>
   </div>
-  <div class="hidden w-full max-w-md rounded-2xl bg-cream p-7 text-center" data-age-denied>
+  <div class="hidden w-full max-w-md border-t-8 border-brand bg-cream p-7 text-center" data-age-denied>
     <h2 class="text-3xl">Vuelve cuando seas mayor de edad</h2>
     <p class="mt-3 text-ink-soft">Este sitio es solo para mayores de {legal.legalAge} años.</p>
   </div>

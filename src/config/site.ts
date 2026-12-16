@@ -9,7 +9,7 @@ export const PENDING = (label: string) => `[[PENDIENTE: ${label}]]`;
 export const site = {
   name: 'Quintanorte Cervecería',
   shortName: 'Quintanorte',
-  tagline: 'La cerveza del norte, hecha en Girardota',
+  tagline: 'La pola es nuestro norte',
   description:
     'Cerveza artesanal de Girardota, Antioquia, con medallas nacionales e internacionales. Encuéntranos en eventos y puntos de venta del norte del Valle de Aburrá, o lleva Quintanorte a tu negocio.',
   locale: 'es_CO',

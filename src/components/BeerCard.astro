@@ -15,7 +15,7 @@ const from = prices.length ? Math.min(...prices) : null;
 ---
 <article class="group relative flex flex-col text-center" data-family={b.family} data-limited={b.limitedEdition ? 'true' : 'false'}>
   <div class="relative overflow-hidden bg-sand">
-    <Photo src={b.image} alt={b.imageAlt ?? `Cerveza ${b.name}`} label="foto de la cerveza" class="aspect-[4/5] w-full transition-transform duration-500 group-hover:scale-105" sizes="(min-width: 1024px) 25vw, 50vw" />
+    <Photo src={b.image} alt={b.imageAlt ?? `Cerveza ${b.name}`} label="foto de la cerveza" art="bottle" class="aspect-[4/5] w-full transition-transform duration-500 group-hover:scale-105" sizes="(min-width: 1024px) 25vw, 50vw" />
     {b.limitedEdition && <span class="absolute top-0 left-0 bg-brand px-3 py-1 text-xs font-bold tracking-[0.12em] text-ink uppercase">Edición limitada</span>}
     {b.medals.length > 0 && <span class="absolute top-0 right-0 bg-ink px-3 py-1 text-xs font-bold tracking-[0.12em] text-brand uppercase">{b.medals.length} medallas</span>}
   </div>

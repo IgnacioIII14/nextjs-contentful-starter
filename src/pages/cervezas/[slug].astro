@@ -47,7 +47,7 @@ const typeLabel = { botella: 'Botella', lata: 'Lata', barril: 'Barril', pack: 'P
 
   <article class="container-q grid gap-8 py-6 lg:grid-cols-2 lg:gap-12">
     <div class="relative self-start lg:sticky lg:top-24">
-      <Photo src={b.image} alt={b.imageAlt ?? `Cerveza ${b.name}`} label="foto grande de la cerveza" class="aspect-[4/5] w-full" sizes="(min-width: 1024px) 50vw, 100vw" widths={[480, 800, 1200]} priority />
+      <Photo src={b.image} alt={b.imageAlt ?? `Cerveza ${b.name}`} label="foto grande de la cerveza" art="bottle" class="aspect-[4/5] w-full" sizes="(min-width: 1024px) 50vw, 100vw" widths={[480, 800, 1200]} priority />
       {b.limitedEdition && <span class="absolute top-0 left-0 bg-brand px-3 py-1 text-sm font-bold tracking-[0.12em] text-ink uppercase">Edición limitada · Cuando se acaba, se acaba</span>}
     </div>
 
