@@ -1,4 +1,5 @@
 ---
+import { formatAbv } from '../lib/format';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
@@ -68,7 +69,7 @@ const hashtagPending = isPending(site.hashtag);
       <div>
         <p class="eyebrow">Edición limitada</p>
         <h2 id="limited-title" class="mt-2 text-4xl sm:text-5xl"><Txt value={limited.data.name} /></h2>
-        <p class="mt-2 font-semibold"><Txt value={limited.data.style} /> · {limited.data.abv !== null ? `${limited.data.abv}% ABV` : <span class="pending">[[PENDIENTE: ABV]]</span>}</p>
+        <p class="mt-2 font-semibold"><Txt value={limited.data.style} /> · {limited.data.abv !== null ? `${formatAbv(limited.data.abv)} ABV` : <span class="pending">[[PENDIENTE: ABV]]</span>}</p>
         <p class="mt-4 text-lg text-ink-soft"><Txt value={limited.data.description} /></p>
         <p class="mt-2 font-bold">Disponible por tiempo limitado. Cuando se acaba, se acaba.</p>
         <a href={`/cervezas/${limited.data.slug}`} class="btn-primary mt-6">Pídela antes de que se acabe</a>

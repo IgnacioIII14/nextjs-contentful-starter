@@ -13,7 +13,7 @@ _Última actualización: diciembre de 2026._
 | Fase 2 — Tienda y domicilios con Wompi | ⏳ Sin iniciar: espera aprobación |
 | Fase 3 — Extras | ⏸️ No se construye sin aprobación |
 
-Ningún dato del negocio ha llegado todavía: todos los puntos de abajo siguen abiertos.
+Ya llegaron los logos, las tipografías y la ficha de la **Strong Belgian** (16/12/2026). Lo demás sigue abierto.
 **Dónde entregar el material:** carpeta `material/` del repositorio (instrucciones en `material/README.md`):
 una ficha por cerveza, `puntos-de-venta/puntos.csv`, `domicilios/zonas.csv`, logos en `marca/`.
 
@@ -23,7 +23,7 @@ una ficha por cerveza, `puntos-de-venta/puntos.csv`, `domicilios/zonas.csv`, log
 2. **Número de WhatsApp** comercial (sin él, los pedidos no llegan a nadie).
 3. **Textos legales** validados por el asesor (política de datos y términos).
 4. **Primer despliegue en Cloudflare Pages** y base D1; **cuenta de Resend** y correo del equipo.
-5. **Logo y foto principal** del inicio.
+5. **Foto principal** del inicio y fotos de las cervezas.
 6. **Costos y pedido mínimo por zona** de domicilio.
 
 Lo demás se puede completar después de publicar.
@@ -33,9 +33,10 @@ Cuando llegue un dato, se reemplaza en el archivo indicado y se marca aquí.
 Para ver todos los marcadores: `grep -rn "PENDIENTE\|: null" src/`.
 
 ## Marca y diseño
-- [ ] Logo (SVG o PNG grande con fondo transparente) → reemplaza `src/components/Logo.astro`, `public/favicon.svg` y `public/og-default.png`
-- [ ] Colores de marca → `src/styles/global.css` (bloque `@theme`)
-- [ ] Tipografías (o licencias) → `src/styles/global.css`
+- [x] Logo en el encabezado, pie de página y verificación de edad ("Logo simple-10")
+- [ ] Favicon e imagen para compartir en redes con el logo real → `public/favicon.svg`, `public/og-default.png`
+- [ ] Colores de marca → `src/styles/global.css` (bloque `@theme`). Los logos usan #9D574E, #B2734C, #DAA43A, #756767 y #F1EDDF: ¿son la paleta oficial?
+- [ ] Tipografía Railroad Gothic: llegaron los archivos .otf, falta **confirmar la licencia de uso web** antes de usarla en el sitio (hoy los títulos usan Archivo, gratuita)
 - [ ] Hashtag de marca → `src/config/site.ts` (`hashtag`)
 - [ ] Fotografías → `src/assets/` (sin menores ni consumo excesivo):
   - [ ] Foto principal del inicio (producto o brindis en evento)
@@ -54,11 +55,13 @@ Para ver todos los marcadores: `grep -rn "PENDIENTE\|: null" src/`.
 - [ ] Razón social y NIT
 
 ## Cervezas → `src/content/beers/`
-- [ ] Portafolio real: nombre, estilo, familia, **ABV (obligatorio)**, IBU, descripción, notas de cata, maridajes
+- [x] Strong Belgian: ficha completa publicada en `strong-belgian.md`
+- [ ] Strong Belgian: precios de botella 330 ml y barril 20 L, códigos SKU reales (hoy QN-SB-330 y QN-SB-20L provisionales), fotos, ¿edición limitada?
+- [ ] Resto del portafolio real: nombre, estilo, familia, **ABV (obligatorio)**, IBU, descripción, notas de cata, maridajes
 - [ ] Formatos con precio (impuestos incluidos) y SKU
 - [ ] Cuáles son ediciones limitadas y cuáles van destacadas en el inicio
 - [ ] Medallas
-- [ ] Borrar los archivos `cerveza-1.md` a `cerveza-4.md` de marcador
+- [ ] Borrar los archivos `cerveza-2.md` a `cerveza-4.md` de marcador cuando lleguen las demás cervezas
 
 ## Eventos → `src/content/events/`
 - [ ] Próximos eventos (fecha, lugar, municipio, dirección, tipo)

@@ -1,11 +1,11 @@
 ---
-/** Provisional wordmark until the real logo arrives (see PENDIENTES.md). */
+/** Brand wordmark (from material/marca/logo, "Logo simple-10"), recolored via currentColor. */
+import logo from '../assets/brand/logo-quintanorte.svg?raw';
+
 interface Props {
   dark?: boolean;
+  class?: string;
 }
-const { dark = false } = Astro.props;
+const { dark = false, class: cls = 'h-10' } = Astro.props;
 ---
-<span class:list={['inline-flex flex-col leading-none', dark ? 'text-cream' : 'text-ink']}>
-  <span class="font-display text-2xl font-black tracking-tight" style="font-stretch:75%">QUINTANORTE</span>
-  <span class="text-[0.65rem] font-bold tracking-[0.3em] uppercase opacity-80">Cervecería · Girardota</span>
-</span>
+<span class:list={['inline-block w-auto [&>svg]:h-full [&>svg]:w-auto', dark ? 'text-cream' : 'text-ink', cls]} role="img" aria-label="Quintanorte Cervecería, Girardota" set:html={logo} />

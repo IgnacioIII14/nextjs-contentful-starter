@@ -1,4 +1,5 @@
 ---
+import { formatAbv } from '../lib/format';
 import type { CollectionEntry } from 'astro:content';
 import Photo from './Photo.astro';
 import Txt from './Txt.astro';
@@ -23,7 +24,7 @@ const from = prices.length ? Math.min(...prices) : null;
     </h3>
     <p class="text-sm text-ink-soft"><Txt value={b.style} /></p>
     <p class="text-sm font-bold">
-      {b.abv !== null ? `${b.abv}% ABV` : <span class="pending">[[PENDIENTE: ABV]]</span>}
+      {b.abv !== null ? `${formatAbv(b.abv)} ABV` : <span class="pending">[[PENDIENTE: ABV]]</span>}
       {b.ibu !== null && <span class="font-normal text-ink-soft"> · {b.ibu} IBU</span>}
     </p>
     <p class="mt-auto pt-1 font-semibold">
