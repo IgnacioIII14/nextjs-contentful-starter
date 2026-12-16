@@ -8,6 +8,7 @@ import CookieConsent from '../components/CookieConsent.astro';
 import WhatsAppFab from '../components/WhatsAppFab.astro';
 import CartDrawer from '../components/CartDrawer.astro';
 import { legal } from '../config/legal';
+import { features } from '../config/features';
 import { waMessages } from '../lib/whatsapp';
 
 interface Props extends SeoProps {
@@ -22,7 +23,7 @@ const maxAgeMs = legal.ageGateDays * 24 * 60 * 60 * 1000;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#1f1d1a" />
+    <meta name="theme-color" content="#f1eddf" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <!-- Age check runs before first paint to avoid flashing the gate for returning visitors. -->
@@ -47,7 +48,7 @@ const maxAgeMs = legal.ageGateDays * 24 * 60 * 60 * 1000;
       </main>
       <Footer />
       <WhatsAppFab message={waMessage} />
-      <CartDrawer />
+      {features.shop && <CartDrawer />}
     </div>
     <CookieConsent />
     <AgeGate />

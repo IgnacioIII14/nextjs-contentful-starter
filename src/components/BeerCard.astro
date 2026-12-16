@@ -1,9 +1,9 @@
 ---
-import { formatAbv } from '../lib/format';
 import type { CollectionEntry } from 'astro:content';
 import Photo from './Photo.astro';
 import Txt from './Txt.astro';
-import { formatCOP } from '../lib/format';
+import { formatAbv, formatCOP } from '../lib/format';
+import { features } from '../config/features';
 
 interface Props {
   beer: CollectionEntry<'beers'>;
@@ -13,22 +13,25 @@ const b = beer.data;
 const prices = b.formats.map((f) => f.priceCOP).filter((p): p is number => p !== null);
 const from = prices.length ? Math.min(...prices) : null;
 ---
-<article class="group relative flex flex-col overflow-hidden rounded-card border border-line bg-white" data-family={b.family} data-limited={b.limitedEdition ? 'true' : 'false'}>
-  <div class="relative">
-    <Photo src={b.image} alt={b.imageAlt ?? `Cerveza ${b.name}`} label="foto de la cerveza" class="aspect-[4/5] w-full" sizes="(min-width: 1024px) 25vw, 50vw" />
-    {b.limitedEdition && <span class="absolute top-2 left-2 rounded-full bg-gold px-3 py-1 text-xs font-bold text-ink">Edición limitada</span>}
+<article class="group relative flex flex-col text-center" data-family={b.family} data-limited={b.limitedEdition ? 'true' : 'false'}>
+  <div class="relative overflow-hidden bg-sand">
+    <Photo src={b.image} alt={b.imageAlt ?? `Cerveza ${b.name}`} label="foto de la cerveza" class="aspect-[4/5] w-full transition-transform duration-500 group-hover:scale-105" sizes="(min-width: 1024px) 25vw, 50vw" />
+    {b.limitedEdition && <span class="absolute top-0 left-0 bg-brand px-3 py-1 text-xs font-bold tracking-[0.12em] text-ink uppercase">Edición limitada</span>}
+    {b.medals.length > 0 && <span class="absolute top-0 right-0 bg-ink px-3 py-1 text-xs font-bold tracking-[0.12em] text-brand uppercase">{b.medals.length} medallas</span>}
   </div>
-  <div class="flex flex-1 flex-col gap-1 p-3 sm:p-4">
-    <h3 class="text-lg sm:text-xl">
+  <div class="flex flex-1 flex-col items-center gap-1 px-2 pt-4">
+    <h3 class="text-2xl sm:text-3xl">
       <a href={`/cervezas/${b.slug}`} class="no-underline after:absolute after:inset-0"><Txt value={b.name} /></a>
     </h3>
     <p class="text-sm text-ink-soft"><Txt value={b.style} /></p>
-    <p class="text-sm font-bold">
+    <p class="text-sm font-bold tracking-[0.12em] uppercase">
       {b.abv !== null ? `${formatAbv(b.abv)} ABV` : <span class="pending">[[PENDIENTE: ABV]]</span>}
-      {b.ibu !== null && <span class="font-normal text-ink-soft"> · {b.ibu} IBU</span>}
+      {b.ibu !== null && <span class="text-ink-soft"> · {b.ibu} IBU</span>}
     </p>
-    <p class="mt-auto pt-1 font-semibold">
-      {from !== null ? `Desde ${formatCOP(from)}` : <span class="pending">[[PENDIENTE: precio]]</span>}
-    </p>
+    {features.shop && (
+      <p class="mt-auto pt-1 font-semibold">
+        {from !== null ? `Desde ${formatCOP(from)}` : <span class="pending">[[PENDIENTE: precio]]</span>}
+      </p>
+    )}
   </div>
 </article>

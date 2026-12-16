@@ -7,7 +7,7 @@ _Última actualización: diciembre de 2026._
 | Fase | Estado |
 |---|---|
 | Plan, wireframes y referentes | ✅ Aprobado |
-| Fase 1 — Sitio esencial | ✅ Construida, probada en local y subida a GitHub (rama `claude/quintanorte-cerveceria-site-as58s6`) |
+| Fase 1 — Sitio esencial | ✅ Construida, probada en local y subida a GitHub (rama `claude/quintanorte-cerveceria-site-as58s6`). **Solo comunicación y posicionamiento: sin precios, carrito ni domicilios** (16/12/2026) |
 | Dominio `quintanortecerveceria.com` | ✅ Comprado en Cloudflare Registrar |
 | Publicación en Cloudflare Pages | ⏳ En curso: ver pasos en DEPLOY.md |
 | Fase 2 — Tienda y domicilios con Wompi | ⏳ Sin iniciar: espera aprobación |
@@ -19,12 +19,12 @@ una ficha por cerveza, `puntos-de-venta/puntos.csv`, `domicilios/zonas.csv`, log
 
 ## Prioridad para publicar (bloquean la salida a producción)
 
-1. **Portafolio de cervezas** con % de alcohol (obligatorio por ley) y precios con impuestos.
+1. **Portafolio de cervezas** con % de alcohol (obligatorio por ley). Los precios no se publican en la fase 1.
 2. **Número de WhatsApp** comercial (sin él, los pedidos no llegan a nadie).
 3. **Textos legales** validados por el asesor (política de datos y términos).
 4. **Primer despliegue en Cloudflare Pages** y base D1; **cuenta de Resend** y correo del equipo.
 5. **Foto principal** del inicio y fotos de las cervezas.
-6. **Costos y pedido mínimo por zona** de domicilio.
+6. **Misión, visión y valores** (aparecen en el inicio).
 
 Lo demás se puede completar después de publicar.
 
@@ -37,9 +37,14 @@ Para ver todos los marcadores: `grep -rn "PENDIENTE\|: null" src/`.
 - [ ] Favicon e imagen para compartir en redes con el logo real → `public/favicon.svg`, `public/og-default.png`
 - [ ] Colores de marca → `src/styles/global.css` (bloque `@theme`). Los logos usan #9D574E, #B2734C, #DAA43A, #756767 y #F1EDDF: ¿son la paleta oficial?
 - [ ] Tipografía Railroad Gothic: llegaron los archivos .otf, falta **confirmar la licencia de uso web** antes de usarla en el sitio (hoy los títulos usan Archivo, gratuita)
+- [x] Amarillo de marca #DAA43A como color principal (botones, bandas y acentos)
 - [ ] Hashtag de marca → `src/config/site.ts` (`hashtag`)
+- [ ] Misión, visión y valores → `src/config/site.ts` (`mission`, `vision`, `values`)
 - [ ] Fotografías → `src/assets/` (sin menores ni consumo excesivo):
   - [ ] Foto principal del inicio (producto o brindis en evento)
+  - [ ] Botellas en línea (bloque "Cervezas" del inicio)
+  - [ ] Planta y tanques (bloque amarillo "La cervecería")
+  - [ ] Bar aliado y evento/feria (tarjetas "Dónde nos ves")
   - [ ] Una foto por cerveza
   - [ ] Maestro cervecero, planta, comunidad / fiestas municipales
   - [ ] Fotos de eventos pasados
@@ -56,7 +61,7 @@ Para ver todos los marcadores: `grep -rn "PENDIENTE\|: null" src/`.
 
 ## Cervezas → `src/content/beers/`
 - [x] Strong Belgian: ficha completa publicada en `strong-belgian.md`
-- [ ] Strong Belgian: precios de botella 330 ml y barril 20 L, códigos SKU reales (hoy QN-SB-330 y QN-SB-20L provisionales), fotos, ¿edición limitada?
+- [ ] Strong Belgian: fotos, ¿edición limitada? (precios y SKU reales solo para la fase 2)
 - [ ] Resto del portafolio real: nombre, estilo, familia, **ABV (obligatorio)**, IBU, descripción, notas de cata, maridajes
 - [ ] Formatos con precio (impuestos incluidos) y SKU
 - [ ] Cuáles son ediciones limitadas y cuáles van destacadas en el inicio
@@ -72,7 +77,7 @@ Para ver todos los marcadores: `grep -rn "PENDIENTE\|: null" src/`.
 - [ ] Coordenadas (latitud, longitud) de cada punto para ubicarlo en el mapa (clic derecho en Google Maps)
 - [ ] Borrar `pendiente-girardota.json`
 
-## Domicilios → `src/content/zones/`
+## Domicilios → `src/content/zones/` (fase 2: la página está apagada en la fase 1)
 - [ ] Día fijo de entrega en Copacabana, Barbosa y Bello
 - [ ] Costo del domicilio por zona
 - [ ] Pedido mínimo por zona

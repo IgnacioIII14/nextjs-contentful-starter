@@ -4,9 +4,10 @@ import { legal } from '../config/legal';
 import Logo from './Logo.astro';
 import Txt from './Txt.astro';
 import NewsletterBand from './NewsletterBand.astro';
+import { features } from '../config/features';
 ---
 {!Astro.url.pathname.startsWith('/club') && <NewsletterBand />}
-<footer class="on-dark bg-ink text-cream">
+<footer class="on-dark bg-night text-cream">
   <div class="container-q grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
     <div class="space-y-3 text-sm">
       <Logo dark />
@@ -15,17 +16,17 @@ import NewsletterBand from './NewsletterBand.astro';
       <p>Horarios: <Txt value={site.openingHours} /></p>
     </div>
     <nav aria-label="Explora" class="text-sm">
-      <h2 class="mb-3 font-sans text-sm font-bold tracking-wide uppercase">Explora</h2>
+      <h2 class="mb-3 font-sans text-xs font-bold tracking-[0.18em] text-brand uppercase">Explora</h2>
       <ul class="space-y-2">
         <li><a href="/cervezas">Cervezas</a></li>
         <li><a href="/eventos">Eventos</a></li>
-        <li><a href="/donde-encontrarnos">¿Dónde comprar?</a></li>
-        <li><a href="/domicilios">Domicilios</a></li>
+        <li><a href="/donde-encontrarnos">Dónde encontrarnos</a></li>
+        {features.shop && <li><a href="/domicilios">Domicilios</a></li>}
         <li><a href="/nosotros">Nosotros</a></li>
       </ul>
     </nav>
     <nav aria-label="Comunidad y negocios" class="text-sm">
-      <h2 class="mb-3 font-sans text-sm font-bold tracking-wide uppercase">Comunidad y negocios</h2>
+      <h2 class="mb-3 font-sans text-xs font-bold tracking-[0.18em] text-brand uppercase">Comunidad y negocios</h2>
       <ul class="space-y-2">
         <li><a href="/club">Club Quintanorte</a></li>
         <li><a href="/negocios">Para negocios</a></li>
@@ -35,10 +36,10 @@ import NewsletterBand from './NewsletterBand.astro';
       </ul>
     </nav>
     <nav aria-label="Legal" class="text-sm">
-      <h2 class="mb-3 font-sans text-sm font-bold tracking-wide uppercase">Legal</h2>
+      <h2 class="mb-3 font-sans text-xs font-bold tracking-[0.18em] text-brand uppercase">Legal</h2>
       <ul class="space-y-2">
         <li><a href="/legal/datos">Tratamiento de datos personales</a></li>
-        <li><a href="/legal/terminos">Términos, envíos y devoluciones</a></li>
+        <li><a href="/legal/terminos">Términos y condiciones</a></li>
         <li><button type="button" class="underline underline-offset-4" data-cookie-settings>Preferencias de cookies</button></li>
       </ul>
     </nav>

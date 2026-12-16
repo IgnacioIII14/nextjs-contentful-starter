@@ -6,61 +6,49 @@ import BeerCard from '../../components/BeerCard.astro';
 import { waMessages } from '../../lib/whatsapp';
 
 const beers = (await getCollection('beers')).sort((a, b) => a.data.order - b.data.order);
+// Grouped by family, one titled section each (catalog layout of the reference sites).
 const families = [
   { id: 'lager', label: 'Lagers' },
   { id: 'ale', label: 'Ales' },
   { id: 'oscura', label: 'Oscuras' },
   { id: 'especial', label: 'Especiales' },
-].filter((f) => beers.some((b) => b.data.family === f.id));
-const hasLimited = beers.some((b) => b.data.limitedEdition);
+]
+  .map((f) => ({ ...f, beers: beers.filter((b) => b.data.family === f.id) }))
+  .filter((f) => f.beers.length > 0);
 ---
 <Base
   title="Nuestras cervezas artesanales"
-  description="Portafolio de cervezas artesanales Quintanorte, hechas en Girardota, Antioquia: estilos, % de alcohol, notas de cata, maridajes y precios con impuestos incluidos."
+  description="Portafolio de cervezas artesanales Quintanorte, hechas en Girardota, Antioquia: estilos, % de alcohol, notas de cata, maridajes y medallas."
   waMessage={waMessages.cervezas}
 >
-  <PageHeader eyebrow="Portafolio" title="Nuestras cervezas" lead="Cerveza artesanal hecha en Girardota, con registro INVIMA. Precios con impuestos incluidos." />
+  <PageHeader eyebrow="Portafolio" watermark="Cervezas" title="Nuestras cervezas" lead="Cerveza artesanal hecha en Girardota, con registro INVIMA y medallas nacionales e internacionales." />
 
-  <section class="container-q py-8" aria-label="Listado de cervezas">
-    <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrar por familia">
-      <button type="button" class="chip aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-cream" aria-pressed="true" data-filter="all">Todas</button>
-      {families.map((f) => (
-        <button type="button" class="chip aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-cream" aria-pressed="false" data-filter={f.id}>{f.label}</button>
-      ))}
-      {hasLimited && <button type="button" class="chip aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-cream" aria-pressed="false" data-filter="limited">Edición limitada</button>}
-    </div>
-    <p class="sr-only" aria-live="polite" data-filter-status></p>
-    <div class="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4" data-beer-grid>
-      {beers.map((b) => <BeerCard beer={b} />)}
-    </div>
-  </section>
+  <nav aria-label="Familias de cerveza" class="sticky top-20 z-30 border-y border-line bg-cream/95 backdrop-blur">
+    <ul class="container-q flex justify-center gap-1 overflow-x-auto text-xs font-bold tracking-[0.18em] uppercase">
+      {families.map((f) => <li><a href={`#${f.id}`} class="flex min-h-12 items-center px-4 no-underline hover:text-copper">{f.label}</a></li>)}
+    </ul>
+  </nav>
 
-  <section class="bg-sand">
-    <div class="container-q flex flex-col gap-3 py-10 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h2 class="text-2xl">¿Tienes un bar o un restaurante?</h2>
-        <p class="text-ink-soft">Lleva la cerveza de Girardota a tu negocio, en barril o botella.</p>
+  {families.map((f, i) => (
+    <section id={f.id} class:list={['relative isolate overflow-hidden py-14 sm:py-20', i % 2 === 1 && 'bg-sand']} aria-labelledby={`fam-${f.id}`}>
+      <span aria-hidden="true" class="watermark">{f.label}</span>
+      <div class="container-q">
+        <div class="text-center">
+          <h2 id={`fam-${f.id}`} class="text-5xl sm:text-6xl">{f.label}</h2>
+          <span aria-hidden="true" class="mx-auto mt-4 block h-1 w-16 bg-brand"></span>
+        </div>
+        <div class="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-8 lg:grid-cols-4">
+          {f.beers.map((b) => <BeerCard beer={b} />)}
+        </div>
       </div>
-      <a href="/negocios" class="btn-outline">Vende Quintanorte</a>
+    </section>
+  ))}
+
+  <section class="on-dark bg-slate text-cream">
+    <div class="container-q flex flex-col items-center gap-4 py-14 text-center">
+      <h2 class="text-4xl sm:text-5xl">¿Tienes un bar o un restaurante?</h2>
+      <p class="max-w-xl text-cream/85">Lleva la cerveza de Girardota a tu negocio, en barril o botella.</p>
+      <a href="/negocios?src=cervezas" class="btn-primary">Vende Quintanorte</a>
     </div>
   </section>
 </Base>
-
-<script>
-  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
-  const cards = document.querySelectorAll<HTMLElement>('[data-beer-grid] > article');
-  const status = document.querySelector<HTMLElement>('[data-filter-status]')!;
-  buttons.forEach((btn) =>
-    btn.addEventListener('click', () => {
-      const f = btn.dataset.filter!;
-      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      let shown = 0;
-      cards.forEach((c) => {
-        const show = f === 'all' || (f === 'limited' ? c.dataset.limited === 'true' : c.dataset.family === f);
-        c.hidden = !show;
-        if (show) shown++;
-      });
-      status.textContent = `${shown} cervezas`;
-    }),
-  );
-</script>

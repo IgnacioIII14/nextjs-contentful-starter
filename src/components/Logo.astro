@@ -6,6 +6,6 @@ interface Props {
   dark?: boolean;
   class?: string;
 }
-const { dark = false, class: cls = 'h-10' } = Astro.props;
+const { dark = false, class: cls = 'h-11' } = Astro.props;
 ---
 <span class:list={['inline-block w-auto [&>svg]:h-full [&>svg]:w-auto', dark ? 'text-cream' : 'text-ink', cls]} role="img" aria-label="Quintanorte Cervecería, Girardota" set:html={logo} />

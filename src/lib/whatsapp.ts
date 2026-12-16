@@ -3,7 +3,7 @@ import { site } from '../config/site';
 /** Prefilled WhatsApp messages by page. Edit copy here. */
 export const waMessages = {
   default: 'Hola Quintanorte, quiero información sobre sus cervezas.',
-  cervezas: 'Hola Quintanorte, quiero pedir cerveza.',
+  cervezas: 'Hola Quintanorte, quiero saber dónde encontrar sus cervezas.',
   domicilios: 'Hola Quintanorte, quiero hacer un pedido a domicilio.',
   eventos: 'Hola Quintanorte, quiero información sobre sus eventos.',
   negocios: 'Hola, tengo un negocio y quiero vender Quintanorte.',

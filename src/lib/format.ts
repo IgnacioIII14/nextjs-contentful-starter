@@ -35,4 +35,4 @@ export const monthShort = (d: Date) =>
 export const isPending = (v: unknown) => typeof v === 'string' && v.includes('[[PENDIENTE');
 
 /** Alcohol by volume in Colombian format: 7.5 → "7,5 %". */
-export const formatAbv = (abv: number) => `${new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 }).format(abv)} %`;
+export const formatAbv = (abv: number) => `${new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 }).format(abv)}\u00a0%`;

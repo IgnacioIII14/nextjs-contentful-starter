@@ -1,0 +1,20 @@
+---
+/**
+ * Torn-paper edge between two sections (decorative). Place it at the top of a
+ * section: it paints the section's color upward over the previous one.
+ */
+interface Props {
+  /** Tailwind text color class of the section it belongs to, e.g. "text-slate". */
+  color: string;
+  /** Flip vertically to use at the bottom of a section. */
+  flip?: boolean;
+}
+const { color, flip = false } = Astro.props;
+---
+<svg
+  aria-hidden="true"
+  class:list={['pointer-events-none absolute inset-x-0 block h-5 w-full sm:h-8', flip ? 'top-full rotate-180' : 'bottom-full', color]}
+  viewBox="0 0 1200 40"
+  preserveAspectRatio="none"
+  fill="currentColor"
+><path d="M0,40 L0,9.8 L0,9.8 L18,11.1 L32,5.3 L62,5.7 L92,5.0 L122,7.9 L136,11.8 L150,8.3 L180,11.6 L210,6.2 L228,15.4 L258,21.1 L288,14.5 L302,21.6 L316,14.0 L334,9.2 L352,13.7 L382,9.6 L400,5.9 L430,15.5 L452,5.8 L466,14.2 L496,7.7 L526,11.7 L548,12.4 L574,10.5 L592,18.3 L610,5.5 L632,13.5 L654,17.1 L676,15.0 L690,6.1 L716,7.0 L738,6.7 L764,11.6 L778,17.8 L808,18.2 L830,10.1 L852,14.7 L882,18.3 L896,19.1 L918,12.5 L932,5.1 L954,15.6 L980,9.1 L1006,20.0 L1028,4.4 L1054,10.4 L1084,6.1 L1098,7.9 L1120,6.3 L1138,11.2 L1164,5.5 L1190,11.2 L1200,12 L1200,40 Z" /></svg>

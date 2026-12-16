@@ -1,31 +1,36 @@
 /*
  * Design tokens — the ONLY place to change brand colors and fonts.
- * Values are provisional until the brand files (logo, palette, typefaces) arrive.
- * Every utility like bg-ink, text-copper, font-display comes from these tokens.
+ * Brand colors come from the official logo files (material/marca/logo).
+ * Every utility like bg-ink, bg-brand, font-display comes from these tokens.
  */
 @import 'tailwindcss';
 @import '@fontsource-variable/archivo/wdth.css';
 @import '@fontsource-variable/inter';
 
 @theme {
-  /* Typography */
+  /* Typography. Display = condensed uppercase (Archivo at 62% width) until the
+     Railroad Gothic web license is confirmed (see PENDIENTES.md). */
   --font-display: 'Archivo Variable', 'Arial Narrow', system-ui, sans-serif;
   --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  /* Palette (provisional) — all text pairs checked for WCAG AA */
-  --color-ink: #1f1d1a; /* main text, dark sections */
-  --color-ink-soft: #57524a; /* secondary text on cream (7:1) */
-  --color-cream: #faf6ef; /* page background */
-  --color-sand: #ede6da; /* alt sections, cards */
-  --color-line: #d8d0c2; /* borders */
-  --color-copper: #9a4a12; /* primary accent / CTA (6.6:1 with white) */
-  --color-copper-dark: #6e340c; /* hover */
+  /* Palette — all text pairs checked for WCAG AA */
+  --color-brand: #daa43a; /* Quintanorte yellow: backgrounds, bands, buttons (ink text 7.5:1) */
+  --color-ink: #1f1d1a; /* main text */
+  --color-ink-soft: #57524a; /* secondary text on cream (6.6:1) */
+  --color-cream: #f1eddf; /* page background (logo cream) */
+  --color-sand: #e6e0cd; /* alt sections */
+  --color-line: #cfc6ad; /* borders */
+  --color-slate: #4a4444; /* dark bands (logo taupe, darkened; cream text 8.1:1) */
+  --color-night: #2b2826; /* footer */
+  --color-wine: #9d574e; /* logo wine: accents, large text only on cream */
+  --color-copper: #8a5d10; /* yellow-derived ochre for small accent text on cream (4.9:1) */
+  --color-copper-dark: #6b470c;
   --color-hop: #2f5d34; /* WhatsApp / success (7.2:1 with white) */
-  --color-gold: #f2c14e; /* highlights on dark backgrounds */
+  --color-gold: #daa43a; /* highlights on dark backgrounds (= brand) */
   --color-danger: #8f1d1d; /* form errors */
   --color-pending: #fff1c2; /* [[PENDIENTE]] markers */
 
-  --radius-card: 0.875rem;
+  --radius-card: 0.25rem;
 }
 
 @layer base {
@@ -50,9 +55,10 @@
   h1,
   h2,
   h3 {
-    @apply font-display font-extrabold tracking-tight;
-    font-stretch: 87.5%;
-    line-height: 1.05;
+    @apply font-display font-extrabold uppercase;
+    font-stretch: 62%;
+    letter-spacing: 0.01em;
+    line-height: 0.98;
   }
   a {
     @apply underline-offset-4;
@@ -69,6 +75,9 @@
   [data-lead-success] {
     scroll-margin-top: 7rem;
   }
+  .on-brand :focus-visible {
+    outline-color: var(--color-ink);
+  }
   .on-dark :focus-visible {
     outline-color: var(--color-gold);
   }
@@ -78,10 +87,13 @@
   @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
 }
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 font-semibold no-underline transition-colors;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-sm px-6 text-sm font-bold tracking-[0.14em] uppercase no-underline transition-colors;
 }
 @utility btn-primary {
-  @apply btn bg-copper text-white hover:bg-copper-dark;
+  @apply btn bg-brand text-ink hover:bg-ink hover:text-brand;
+}
+@utility btn-dark {
+  @apply btn bg-ink text-brand hover:bg-night;
 }
 @utility btn-outline {
   @apply btn border-2 border-ink bg-transparent text-ink hover:bg-ink hover:text-cream;
@@ -92,8 +104,18 @@
 @utility btn-whatsapp {
   @apply btn bg-hop text-white hover:brightness-110;
 }
+/* Big faded word behind a section (decorative), as in the reference sites. */
+@utility watermark {
+  @apply pointer-events-none absolute inset-x-0 top-1/2 -z-10 -translate-y-1/2 overflow-hidden text-center font-display leading-none font-black whitespace-nowrap text-ink/[0.05] uppercase select-none;
+  font-size: clamp(6rem, 22vw, 20rem);
+  font-stretch: 62%;
+}
+/* Section title with a short yellow rule under it. */
+@utility rule-brand {
+  @apply after:mt-3 after:block after:h-1 after:w-16 after:bg-brand;
+}
 @utility eyebrow {
-  @apply text-xs font-bold tracking-[0.12em] uppercase text-ink-soft;
+  @apply text-xs font-bold tracking-[0.18em] uppercase text-ink-soft;
 }
 @utility pending {
   @apply rounded bg-pending px-1.5 py-0.5 font-mono text-[0.8em] text-[#5a4300];
@@ -105,7 +127,7 @@
   @apply mb-1 block text-sm font-semibold;
 }
 @utility field {
-  @apply block min-h-11 w-full rounded-lg border-2 border-[#8a847a] bg-white px-3 text-base text-ink;
+  @apply block min-h-11 w-full rounded-sm border-2 border-[#8a847a] bg-white px-3 text-base text-ink;
 }
 
 @layer base {

@@ -89,6 +89,13 @@ Si no hay `lat`/`lng`, el sitio intenta leerlas del enlace largo de Google Maps
 (`.../@6.37,-75.44,17z` o `...!3d6.37!4d-75.44`); los enlaces cortos `maps.app.goo.gl` no las traen.
 "Cómo llegar" abre la ruta en Google Maps; el mapa usa OpenStreetMap (gratis, sin clave de API).
 
+## Fases y funciones de venta — `src/config/features.ts`
+
+La fase 1 es solo comunicación y posicionamiento: `features.shop = false` oculta precios,
+carrito, "Agregar al pedido", el menú Domicilios y las ofertas en los datos estructurados.
+La página de domicilios está en `src/pages/_domicilios.astro` (el "_" la deja sin publicar).
+Para la fase 2 (con aprobación): `shop: true` y renombrar el archivo a `domicilios.astro`.
+
 ## Material del negocio — `material/`
 
 Carpeta para recibir logos, fotos y datos (fichas de cerveza, `puntos.csv`, `zonas.csv`).

@@ -1,0 +1,28 @@
+---
+/** Bottle-cap badge with the beer's short name (decorative link row on the home page). */
+interface Props {
+  name: string;
+  href: string;
+  /** Background color class; text stays ink on every brand color used. */
+  tone?: 'brand' | 'wine' | 'slate' | 'cream';
+}
+const { name, href, tone = 'brand' } = Astro.props;
+const n = 21;
+const pts = Array.from({ length: n * 2 }, (_, i) => {
+  const r = i % 2 === 0 ? 50 : 45;
+  const a = (Math.PI * i) / n - Math.PI / 2;
+  return `${(50 + r * Math.cos(a)).toFixed(2)},${(50 + r * Math.sin(a)).toFixed(2)}`;
+}).join(' ');
+const tones = {
+  brand: 'text-brand [&_.cap-label]:text-ink',
+  wine: 'text-wine [&_.cap-label]:text-cream',
+  slate: 'text-slate [&_.cap-label]:text-cream',
+  cream: 'text-cream [&_.cap-label]:text-ink',
+};
+---
+<a href={href} class:list={['group relative grid size-24 place-items-center no-underline transition-transform hover:-rotate-12 sm:size-28', tones[tone]]}>
+  <svg viewBox="0 0 100 100" class="absolute inset-0 size-full drop-shadow" aria-hidden="true"><polygon points={pts} fill="currentColor" /><circle cx="50" cy="50" r="38" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="1.5" /></svg>
+  <span class="cap-label relative px-3 text-center font-display text-sm leading-tight font-extrabold uppercase" style="font-stretch:62%">
+    {name}
+  </span>
+</a>

@@ -1,6 +1,7 @@
 /** schema.org JSON-LD builders. Pending values ([[PENDIENTE]] / null) are omitted, never published. */
 import type { CollectionEntry } from 'astro:content';
 import { site } from '../config/site';
+import { features } from '../config/features';
 import { isPending } from './format';
 
 const clean = <T extends Record<string, unknown>>(o: T) =>
@@ -33,8 +34,9 @@ export function brewerySchema(siteUrl: URL) {
 }
 
 export function productSchema(beer: CollectionEntry<'beers'>['data'], url: string, imageUrl?: string) {
+  // Phase 1 publishes no prices or offers.
   const offers = beer.formats
-    .filter((f) => f.priceCOP !== null)
+    .filter((f) => features.shop && f.priceCOP !== null)
     .map((f) =>
       clean({
         '@type': 'Offer',
